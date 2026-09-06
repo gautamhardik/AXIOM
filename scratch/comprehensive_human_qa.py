@@ -484,11 +484,11 @@ async def run_all_tests():
         cat = "33. UI error/loading/empty states"
         ui_resp = await client.get(f"{BASE_URL}/")
         ui_html = ui_resp.text
-        has_spinner = "typing-dots" in ui_html or "typing" in ui_html or "typing-indicator" in ui_html
-        has_empty_chat = "Chat cleared" in ui_html or "chat-history" in ui_html
-        has_dashboard = "pinned-charts-container" in ui_html or "pinned-charts-list" in ui_html or "empty-state" in ui_html
-        if ui_resp.status_code == 200 and has_dashboard and has_empty_chat:
-            log_test(cat, "GET / (Frontend application shell)", "Serves HTML with chat container, typing indicator hooks, and pinned dashboard", "Found chat-history, pinned-charts-container, and empty-state elements", "PASS", "UI static assets validated")
+        has_conversation = "conversation-scroll" in ui_html
+        has_dashboard = "pinned-dashboard-grid" in ui_html or "pinned-dashboard-drawer" in ui_html
+        has_composer = "query-input" in ui_html
+        if ui_resp.status_code == 200 and has_dashboard and has_conversation and has_composer:
+            log_test(cat, "GET / (Frontend application shell)", "Serves HTML with conversation viewport, input composer, and pinned dashboard drawer", "Found conversation-scroll, query-input, and pinned-dashboard-grid elements", "PASS", "UI static assets validated")
         else:
             log_test(cat, "Frontend application shell", "Status 200 with dashboard elements", f"Status {ui_resp.status_code}", "FAIL", ui_resp.status_code, "P1", "Frontend missing expected DOM structures")
 

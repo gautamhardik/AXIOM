@@ -1,4 +1,5 @@
 import logging
+import asyncio
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 import sys
@@ -13,6 +14,7 @@ class MCPClientManager:
         self._exit_stack = None
         self._read = None
         self._write = None
+        self._lock = asyncio.Lock()
 
     async def initialize(self):
         if self.session:
@@ -37,18 +39,35 @@ class MCPClientManager:
         logger.info("MCP client initialized.")
 
     async def list_tools(self):
-        if not self.session:
-            await self.initialize()
-        return await self.session.list_tools()
+        async with self._lock:
+            if not self.session:
+                await self.initialize()
+            return await self.session.list_tools()
 
     async def call_tool(self, name: str, arguments: dict):
-        if not self.session:
-            await self.initialize()
-        return await self.session.call_tool(name, arguments)
+        async with self._lock:
+            for attempt in range(2):
+                try:
+                    if not self.session:
+                        await self.initialize()
+                    return await self.session.call_tool(name, arguments)
+                except Exception as e:
+                    err_str = str(e).lower()
+                    if ("closed" in err_str or "broken" in err_str or attempt == 0):
+                        logger.warning(f"MCP session error on attempt {attempt}: {e}. Reinitializing connection...")
+                        await self.close()
+                        if attempt == 1:
+                            raise
+                    else:
+                        raise
 
     async def close(self):
         if self._exit_stack:
-            await self._exit_stack.aclose()
+            try:
+                await self._exit_stack.aclose()
+            except Exception:
+                pass
+            self._exit_stack = None
             self.session = None
 
 mcp_client = MCPClientManager()

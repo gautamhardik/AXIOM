@@ -14,22 +14,22 @@ def execute(arguments: dict) -> str:
 
     # Determine grouping expression
     if group_by == "month":
-        group_col = "strftime('%Y-%m', r.review_creation_date)"
+        group_expr = "strftime('%Y-%m', r.review_creation_date)"
     elif group_by == "state":
-        group_col = "customer_state"
+        group_expr = "c.customer_state"
     elif group_by == "seller":
-        group_col = "seller_id"
+        group_expr = "oi.seller_id"
     elif group_by == "category":
-        group_col = "category"
+        group_expr = "COALESCE(t.product_category_name_english, p.product_category_name, 'unknown')"
     else:
-        group_col = "'overall'"
+        group_expr = "'overall'"
 
     query = f"""
     WITH base_reviews AS (
-        SELECT r.review_id, r.review_score, r.review_creation_date, 
-               o.order_purchase_timestamp, c.customer_state,
-               oi.seller_id,
-               COALESCE(t.product_category_name_english, p.product_category_name, 'unknown') as category
+        SELECT DISTINCT
+               r.review_id,
+               r.review_score,
+               {group_expr} as grouping
         FROM order_reviews r
         JOIN orders o ON r.order_id = o.order_id
         JOIN customers c ON o.customer_id = c.customer_id
@@ -61,13 +61,13 @@ def execute(arguments: dict) -> str:
 
     query += f"""
     )
-    SELECT {group_col} as grouping,
-           COUNT(DISTINCT r.review_id) as review_count,
-           AVG(r.review_score) as avg_score,
-           SUM(CASE WHEN r.review_score >= 4 THEN 1 ELSE 0 END) * 100.0 / COUNT(r.review_id) as positive_share,
-           SUM(CASE WHEN r.review_score <= 2 THEN 1 ELSE 0 END) * 100.0 / COUNT(r.review_id) as negative_share
-    FROM base_reviews r
-    GROUP BY {group_col}
+    SELECT grouping,
+           COUNT(DISTINCT review_id) as review_count,
+           AVG(review_score) as avg_score,
+           SUM(CASE WHEN review_score >= 4 THEN 1 ELSE 0 END) * 100.0 / COUNT(review_id) as positive_share,
+           SUM(CASE WHEN review_score <= 2 THEN 1 ELSE 0 END) * 100.0 / COUNT(review_id) as negative_share
+    FROM base_reviews
+    GROUP BY grouping
     ORDER BY review_count DESC
     """
     

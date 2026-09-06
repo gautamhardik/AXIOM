@@ -37,6 +37,14 @@ class CatalogGuard:
         (
             r"\b(why did (?:customers? choose|seller \w+ lose))\b",
             "Customer psychological motivations and competitor churn drivers cannot be inferred from historical transactional tables."
+        ),
+        (
+            r"\b(clickstream|browsing path|pageviews|session recording|heatmap|user journey)\b",
+            "Website session analytics, clickstreams, and user browsing paths are not available in the Olist e-commerce database."
+        ),
+        (
+            r"\b(predict when|forecast when|predict.*delay)\b",
+            "Predictive operational risk forecasting is outside the scope of historical descriptive analytics for the Olist dataset."
         )
     ]
 

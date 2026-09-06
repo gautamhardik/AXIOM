@@ -221,6 +221,25 @@ class AnalyticalPlanner:
                         depends_on=[1],
                         expected_output="group"
                     ))
+            elif "delivery" in p or "delay" in p or "slow" in p or "shipping" in p:
+                d_args = {"group_by": "state", "sort_by": "avg_delay", "sort_order": "desc"}
+                steps.append(AnalysisStep(
+                    step_id=1,
+                    objective="Retrieve regional delivery delays for state comparison",
+                    tool_name="get_delivery_performance",
+                    arguments=d_args,
+                    expected_output="state"
+                ))
+            elif "seller" in p or "merchant" in p or "vendor" in p:
+                s_args = {"limit": limit, "sort_by": "revenue"}
+                if state: s_args["state"] = state
+                steps.append(AnalysisStep(
+                    step_id=1,
+                    objective="Retrieve merchant sales ranking",
+                    tool_name="get_seller_performance",
+                    arguments=s_args,
+                    expected_output="seller_id"
+                ))
             else:
                 # Direct comparison on orders / revenue
                 t_args = {"metric": "both", "group_by": "month"}
@@ -277,7 +296,7 @@ class AnalyticalPlanner:
                 expected_output="group"
             ))
         elif "category" in p or "categories" in p or "product" in p or categories:
-            sort_by = "order_count" if ("volume" in p or "orders" in p or "units" in p) else "revenue"
+            sort_by = "volume" if ("volume" in p or "orders" in p or "units" in p) else "revenue"
             sort_order = "asc" if ("worst" in p or "lowest" in p) else "desc"
             c_args = {"limit": limit, "sort_by": sort_by, "sort_order": sort_order}
             if categories:

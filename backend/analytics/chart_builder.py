@@ -31,6 +31,62 @@ class ChartBuilder:
                     return k
             return list(first.keys())[1] if len(first) > 1 else "value"
         
+        if chart_type == "forecast_line":
+            x_key = find_label_key(chart_spec.get("x", "period"), ["period", "month", "date"])
+            y_key = find_val_key(chart_spec.get("y", "revenue"), ["revenue", "orders", "projected_value", "value"])
+            
+            labels = [str(row.get(x_key, "")) for row in data]
+            hist_vals = [row.get(y_key, row.get("revenue", row.get("orders", 0))) if not row.get("is_forecast") else None for row in data]
+            fore_vals = [row.get("projected_value", row.get(y_key, 0)) if row.get("is_forecast") else (row.get(y_key, row.get("revenue", row.get("orders", 0))) if idx == sum(1 for r in data if not r.get("is_forecast")) - 1 else None) for idx, row in enumerate(data)]
+            
+            datasets = [
+                {
+                    "label": f"Historical {str(y_key).replace('_', ' ').title()}",
+                    "data": hist_vals,
+                    "borderColor": "#C96442",
+                    "backgroundColor": "rgba(201, 100, 66, 0.08)",
+                    "fill": True,
+                    "tension": 0.35,
+                    "pointRadius": 4,
+                    "pointBackgroundColor": "#C96442"
+                },
+                {
+                    "label": "Projected (Forecast)",
+                    "data": fore_vals,
+                    "borderColor": "#16A34A",
+                    "borderDash": [5, 5],
+                    "backgroundColor": "rgba(22, 163, 74, 0.05)",
+                    "fill": True,
+                    "tension": 0.35,
+                    "pointRadius": 5,
+                    "pointBackgroundColor": "#16A34A"
+                }
+            ]
+            
+            # If upper and lower confidence intervals are present, add upper band
+            if any("upper_95" in r for r in data):
+                upper_vals = [r.get("upper_95") if r.get("is_forecast") else None for r in data]
+                datasets.append({
+                    "label": "Upper 95% Confidence",
+                    "data": upper_vals,
+                    "borderColor": "rgba(22, 163, 74, 0.25)",
+                    "borderDash": [2, 2],
+                    "pointRadius": 0,
+                    "fill": False
+                })
+
+            return {
+                "type": "line",
+                "data": {
+                    "labels": labels,
+                    "datasets": datasets
+                },
+                "options": {
+                    "responsive": True,
+                    "maintainAspectRatio": False
+                }
+            }
+
         if chart_type == "line":
             x_key = find_label_key(chart_spec.get("x", "period"), ["period", "month", "order_date", "date"])
             y_key = find_val_key(chart_spec.get("y", "revenue"), ["revenue", "orders", "value"])
@@ -41,10 +97,15 @@ class ChartBuilder:
                     "datasets": [{
                         "label": str(y_key).replace("_", " ").title(),
                         "data": [row.get(y_key, 0) for row in data],
-                        "borderColor": "#3b82f6",
-                        "backgroundColor": "rgba(59, 130, 246, 0.1)",
+                        "borderColor": "#C96442",
+                        "backgroundColor": "rgba(201, 100, 66, 0.08)",
                         "fill": True,
-                        "tension": 0.3
+                        "tension": 0.35,
+                        "pointRadius": 4,
+                        "pointHoverRadius": 6,
+                        "pointBackgroundColor": "#C96442",
+                        "pointBorderColor": "#FFFFFF",
+                        "pointBorderWidth": 1.5
                     }]
                 },
                 "options": {
@@ -54,18 +115,32 @@ class ChartBuilder:
             }
             
         if chart_type in ["vertical_bar", "bar"]:
-            x_key = find_label_key(chart_spec.get("x", "group"), ["category", "seller_id", "state", "period", "group"])
+            x_key = find_label_key(chart_spec.get("x", "group"), ["seller_id", "category", "state", "period", "group"])
             y_key = find_val_key(chart_spec.get("y", "value"), ["revenue", "average_score", "rating", "orders", "volume", "items", "on_time_rate", "value"])
             
+            # Semantic color assignment
+            bg_color = "#C96442"
+            if "rating" in str(y_key).lower() or "score" in str(y_key).lower():
+                bg_color = "#16A34A"
+            elif "delay" in str(y_key).lower() or "speed" in str(y_key).lower():
+                bg_color = "#D97706"
+
+            def format_bar_label(row):
+                val = str(row.get(x_key, ""))
+                if x_key == "seller_id" and "state" in row:
+                    return f"{val} ({row['state']})"
+                return val
+                
             return {
                 "type": "bar",
                 "data": {
-                    "labels": [str(row.get(x_key, "")) for row in data],
+                    "labels": [format_bar_label(row) for row in data],
                     "datasets": [{
                         "label": str(y_key).replace("_", " ").title(),
                         "data": [row.get(y_key, 0) for row in data],
-                        "backgroundColor": "#3b82f6",
-                        "borderRadius": 4
+                        "backgroundColor": bg_color,
+                        "borderRadius": 6,
+                        "maxBarThickness": 32
                     }]
                 },
                 "options": {
@@ -76,9 +151,21 @@ class ChartBuilder:
             
         if chart_type == "horizontal_bar":
             # For horizontal bar: y is the category/entity label, x is the numeric value
-            y_key = find_label_key(chart_spec.get("y", "group"), ["category", "seller_id", "state", "period", "group"])
+            y_key = find_label_key(chart_spec.get("y", "group"), ["seller_id", "category", "state", "period", "group"])
             x_key = find_val_key(chart_spec.get("x", "value"), ["revenue", "rating", "average_score", "fulfilled_orders", "volume", "items", "on_time_rate", "value"])
             
+            bg_color = "#C96442"
+            if "rating" in str(x_key).lower() or "score" in str(x_key).lower():
+                bg_color = "#16A34A"
+            elif "delay" in str(x_key).lower() or "speed" in str(x_key).lower():
+                bg_color = "#D97706"
+
+            def format_h_label(row):
+                val = str(row.get(y_key, ""))
+                if y_key == "seller_id" and "state" in row:
+                    return f"{val} ({row['state']})"
+                return val
+
             return {
                 "type": "bar",
                 "options": {
@@ -87,12 +174,13 @@ class ChartBuilder:
                     "maintainAspectRatio": False
                 },
                 "data": {
-                    "labels": [str(row.get(y_key, "")) for row in data],
+                    "labels": [format_h_label(row) for row in data],
                     "datasets": [{
                         "label": str(x_key).replace("_", " ").title(),
                         "data": [row.get(x_key, 0) for row in data],
-                        "backgroundColor": "#3b82f6",
-                        "borderRadius": 4
+                        "backgroundColor": bg_color,
+                        "borderRadius": 6,
+                        "maxBarThickness": 24
                     }]
                 }
             }
@@ -108,22 +196,26 @@ class ChartBuilder:
                 },
                 "data": {
                     "labels": [str(row.get("review_score", "")) for row in data],
-                    "datasets": [{"label": "Count", "data": [row.get("count", 0) for row in data], "backgroundColor": "#10b981", "borderRadius": 4}]
+                    "datasets": [{"label": "Count", "data": [row.get("count", 0) for row in data], "backgroundColor": "#16A34A", "borderRadius": 4}]
                 }
             }
             
         if chart_type == "doughnut":
             lbl_key = find_label_key(chart_spec.get("label", "payment_type"), ["payment_type", "type", "category"])
             val_key = find_val_key(chart_spec.get("value", "value_share"), ["value_share", "total_value", "value", "count"])
+            warm_palette = ["#C96442", "#8C877D", "#D97706", "#16A34A", "#475569"]
             return {
                 "type": "doughnut",
                 "options": {
                     "responsive": True,
-                    "maintainAspectRatio": False
+                    "maintainAspectRatio": False,
+                    "plugins": {
+                        "legend": {"position": "bottom", "labels": {"boxWidth": 12, "padding": 12}}
+                    }
                 },
                 "data": {
-                    "labels": [str(row.get(lbl_key, "")) for row in data],
-                    "datasets": [{"data": [row.get(val_key, 0) for row in data], "backgroundColor": ["#3b82f6", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6"]}]
+                    "labels": [str(row.get(lbl_key, "")).replace("_", " ").title() for row in data],
+                    "datasets": [{"data": [row.get(val_key, 0) for row in data], "backgroundColor": warm_palette[:len(data)], "borderWidth": 2, "borderColor": "#FFFFFF"}]
                 }
             }
             
@@ -143,9 +235,16 @@ class ChartBuilder:
             }
             
         if chart_type == "dual_axis_line":
-            lbl_key = find_label_key(chart_spec.get("x", "period"), ["period", "month", "state", "category"])
+            lbl_key = find_label_key(chart_spec.get("x", "period"), ["seller_id", "category", "state", "period", "month"])
             y1_key = chart_spec.get("y1", "revenue")
             y2_key = chart_spec.get("y2", "orders")
+
+            def format_dual_label(row):
+                val = str(row.get(lbl_key, ""))
+                if lbl_key == "seller_id" and "state" in row:
+                    return f"{val} ({row['state']})"
+                return val
+
             return {
                 "type": "bar",
                 "options": {
@@ -157,10 +256,10 @@ class ChartBuilder:
                     }
                 },
                 "data": {
-                    "labels": [str(row.get(lbl_key, "")) for row in data],
+                    "labels": [format_dual_label(row) for row in data],
                     "datasets": [
-                        {"type": "bar", "label": str(y1_key).replace("_", " ").title(), "data": [row.get(y1_key, 0) for row in data], "yAxisID": "y", "backgroundColor": "#3b82f6", "borderRadius": 4},
-                        {"type": "line", "label": str(y2_key).replace("_", " ").title(), "data": [row.get(y2_key, 0) for row in data], "yAxisID": "y1", "borderColor": "#10b981", "tension": 0.3}
+                        {"type": "bar", "label": str(y1_key).replace("_", " ").title(), "data": [row.get(y1_key, 0) for row in data], "yAxisID": "y", "backgroundColor": "#C96442", "borderRadius": 4},
+                        {"type": "line", "label": str(y2_key).replace("_", " ").title(), "data": [row.get(y2_key, 0) for row in data], "yAxisID": "y1", "borderColor": "#16A34A", "tension": 0.3}
                     ]
                 }
             }

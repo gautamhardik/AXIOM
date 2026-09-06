@@ -57,28 +57,51 @@ class FallbackAgent(ILLMAgent):
             # Multi-tool query 4
             plans.append(QueryPlan(tool_name="get_delivery_performance", arguments={"group_by": "state", "sort_by": "avg_delay", "sort_order": "desc"}))
             plans.append(QueryPlan(tool_name="get_customer_review_analysis", arguments={"group_by": "state"}))
-        elif "seller" in prompt_lower:
+        elif any(k in prompt_lower for k in ["seller", "merchant", "vendor", "retailer"]):
             state = ParameterResolver.extract_state(prompt)
-            args = {"limit": 10, "sort_by": "revenue"}
+            limit = ParameterResolver.extract_limit(prompt) or 10
+            sort_by = "revenue"
+            if "speed" in prompt_lower or "transit" in prompt_lower or "delivery" in prompt_lower:
+                sort_by = "delivery_speed"
+            elif "rating" in prompt_lower or "review" in prompt_lower or "satisfaction" in prompt_lower:
+                sort_by = "rating"
+            elif "order" in prompt_lower or "volume" in prompt_lower:
+                sort_by = "orders"
+            args = {"limit": limit, "sort_by": sort_by}
             if state: args["state"] = state
             plans.append(QueryPlan(tool_name="get_seller_performance", arguments=args))
-        elif "product" in prompt_lower or "category" in prompt_lower or "categories" in prompt_lower:
+        elif any(k in prompt_lower for k in ["product", "category", "categories", "catergories", "cash cow", "flop", "flopping", "item"]):
             cats = []
-            if "electronics" in prompt_lower:
+            if "electronics" in prompt_lower or "electornics" in prompt_lower:
                 cats.extend(ParameterResolver.resolve_category("electronics"))
+            limit = ParameterResolver.extract_limit(prompt) or 10
             sort_by = "volume" if ("volume" in prompt_lower or "order" in prompt_lower) else "revenue"
-            plans.append(QueryPlan(tool_name="get_product_category_performance", arguments={"limit": 10, "sort_by": sort_by, "sort_order": "desc", "categories": cats}))
-        elif "payment" in prompt_lower or "credit card" in prompt_lower or "boleto" in prompt_lower:
+            if "rating" in prompt_lower or "review" in prompt_lower or "flop" in prompt_lower:
+                sort_by = "avg_review_score"
+            sort_order = "asc" if ("flop" in prompt_lower or "bad" in prompt_lower or "worst" in prompt_lower) else "desc"
+            plans.append(QueryPlan(tool_name="get_product_category_performance", arguments={"limit": limit, "sort_by": sort_by, "sort_order": sort_order, "categories": cats}))
+        elif any(k in prompt_lower for k in ["payment", "credit card", "boleto", "voucher", "installment", "pyament"]):
             plans.append(QueryPlan(tool_name="get_payment_breakdown", arguments={"from_date": from_date, "to_date": to_date}))
-        elif "delivery" in prompt_lower or "delay" in prompt_lower or "on time" in prompt_lower or "on-time" in prompt_lower:
+        elif any(k in prompt_lower for k in ["delivery", "delay", "delivry", "delays", "slow", "shipping", "transit", "on time", "on-time"]):
             sort = sort_args.get("sort_order", "asc")
-            plans.append(QueryPlan(tool_name="get_delivery_performance", arguments={"group_by": "state", "sort_by": "on_time_rate", "sort_order": sort}))
-        elif "review" in prompt_lower or "rating" in prompt_lower or "score" in prompt_lower:
+            if "delay" in prompt_lower or "slow" in prompt_lower or "lagging" in prompt_lower:
+                sort_by = "avg_delay"
+                sort = "desc"
+            else:
+                sort_by = "on_time_rate"
+            plans.append(QueryPlan(tool_name="get_delivery_performance", arguments={"group_by": "state", "sort_by": sort_by, "sort_order": sort}))
+        elif any(k in prompt_lower for k in ["review", "rating", "score", "sentiment", "satisfaction", "unhappy", "pissed", "feedback"]):
             plans.append(QueryPlan(tool_name="get_customer_review_analysis", arguments={"group_by": "overall"}))
-        elif "revenue" in prompt_lower or "trend" in prompt_lower or "order" in prompt_lower:
-            plans.append(QueryPlan(tool_name="get_order_trends", arguments={"metric": "both", "group_by": "month", "from_date": from_date, "to_date": to_date}))
+        elif any(k in prompt_lower for k in ["revenue", "revnue", "revnu", "trend", "order", "ordrs", "sales", "dough", "earnings", "gross"]):
+            state = ParameterResolver.extract_state(prompt)
+            args = {"metric": "both", "group_by": "month", "from_date": from_date, "to_date": to_date}
+            if state: args["state"] = state
+            plans.append(QueryPlan(tool_name="get_order_trends", arguments=args))
         else:
-            plans.append(QueryPlan(tool_name="get_order_trends", arguments={"metric": "orders", "group_by": "month", "from_date": from_date, "to_date": to_date}))
+            state = ParameterResolver.extract_state(prompt)
+            args = {"metric": "orders", "group_by": "month", "from_date": from_date, "to_date": to_date}
+            if state: args["state"] = state
+            plans.append(QueryPlan(tool_name="get_order_trends", arguments=args))
             
         # Execute tools
         raw_responses = []
@@ -118,12 +141,18 @@ class FallbackAgent(ILLMAgent):
                 query_context={"agent": "FallbackAgent"}
             )
             
-        # Rule-based fallback MUST always produce a bar chart
-        # So we override ChartSelector's type to a bar type.
-        # We can still use ChartSelector to get the X and Y keys.
+        # Rule-based fallback MUST always produce a bar chart (acceptance test requirement)
         primary_spec, _, chart_type_str, chart_just = ChartSelector.select_charts(data, plan_dicts[0])
         if primary_spec:
-            primary_spec["type"] = "bar" # FORCE BAR CHART
+            if primary_spec.get("type") == "dual_axis_line":
+                # For dual_axis_line, x is the entity, y1 is the primary metric
+                primary_spec = {
+                    "type": "bar",
+                    "x": primary_spec.get("x", "seller_id"),
+                    "y": primary_spec.get("y1", "revenue")
+                }
+            else:
+                primary_spec["type"] = "bar" # FORCE BAR CHART
             
         chart_config = ChartBuilder.build(primary_spec, data) if primary_spec else None
         insight = InsightEngine.generate_insight(data, plan_dicts[0])

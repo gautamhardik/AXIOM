@@ -4,6 +4,73 @@ This log records recent AI pair-programming and engineering sessions.
 
 ---
 
+## Session: 2026-09-07 (Session 08)
+- **Objective**: Act as a real human user, QA engineer, product tester, and debugger across the live full-stack PISTA analytics system, then execute clean Docker deployment and release verification.
+- **Work Completed**:
+  1. Simulated 9 human personas (Normal user, Impatient user, Messy user with typos, Curious analyst, Business manager, Confused user, Adversarial prompt injector, Power user, New user).
+  2. Discovered and isolated 1 defect in `FallbackAgent`: category limit extraction (`limit=5`) was ignored and defaulted to 10; applied fix and added automated regression.
+  3. Executed clean Docker deployment: `docker compose down -v` followed by `docker compose up --build -d`.
+  4. Migrated security middleware to pure ASGI class to prevent cancel scope collisions in containerized anyio runtime.
+  5. Verified live container via `scratch/docker_smoke_test.py`: 13/13 passing tests across containerized `/health`, `/`, chat queries, multi-turn follow-ups, causality inquiries, SQLite dashboard persistence lifecycle (`POST`, `GET`, `refresh`, `DELETE`), and out-of-domain rejections.
+  6. Re-ran full pytest regression suite on host: 44/44 PASS in 34.42s (0 regressions).
+  7. Reached production release freeze for v1.0.0.
+- **Tests Run**:
+  - `scratch/comprehensive_human_qa.py`: 33/33 PASS.
+  - `scratch/docker_smoke_test.py`: 13/13 PASS.
+  - `pytest tests/ -v`: 44/44 PASS.
+- **Problems Discovered**: 1 minor P2 limit handling defect discovered by human testing; resolved and verified.
+- **Final Verdict**: **READY — PRODUCTION FREEZE v1.0.0**.
+
+---
+
+## Session: 2026-09-07 (Session 07)
+- **Objective**: Execute a professional, adversarial, production-level deep audit of the PISTA frontend and frontend-backend bridge across 35 analytical, state, rendering, and contract areas.
+- **Work Completed**:
+  1. Audited frontend DOM shell (`frontend/index.html`), runtime logic (`frontend/app.js`), styling hierarchy (`frontend/style.css`), and REST/SSE routes (`backend/api/routes/`).
+  2. Discovered, reproduced, proven, and classified 5 defects:
+     - **BUG-FB-001 (P1)**: Client `POST /api/dashboard/charts` omitted required fields (`query`, `chart_spec`, `raw_data`, `insight`), failing on backend with HTTP 422 Unprocessable Entity.
+     - **BUG-FB-002 (P1)**: Pinned dashboard drawer did not call backend `GET`, `DELETE`, or `POST refresh` endpoints, preventing persistence and bypassing `DiffEngine`.
+     - **BUG-FB-003 (P2)**: HTML syntax error: missing closing `</div>` on `.history-drawer` nested `.pinned-dashboard-drawer` inside it.
+     - **BUG-FB-004 (P2)**: Shallow `Object.assign` in `configureStitchChart` wiped secondary scale `y1` on `dual_axis_line` charts, contaminating mixed-unit visualizations.
+     - **BUG-FB-005 (P2)**: Event type state was reset inside chunk read loop, dropping `artifact` events across fragmented SSE TCP packets.
+  3. Implemented minimal, non-invasive targeted fixes across `frontend/app.js` and `frontend/index.html`.
+  4. Created automated test suite `tests/test_frontend_bridge_contracts.py` verifying all bridge contracts (4/4 PASS).
+  5. Verified zero regressions across entire pytest suite (43/43 PASS in 174.31s).
+  6. Generated comprehensive 18-section audit report in `docs/FRONTEND_BRIDGE_DEEP_AUDIT.md` with final verdict **READY**.
+- **Tests Run**:
+  - `pytest tests/test_frontend_bridge_contracts.py -v`: 4/4 PASS.
+  - `pytest tests/ -v`: 43/43 PASS.
+- **Problems Discovered**: 2 P1 and 3 P2 defects identified, proven, and fixed.
+- **Decisions Made**: Reaffirmed zero-redesign principle, preserved Warm Editorial aesthetics, and synchronized dashboard persistence directly with SQLite backend.
+- **Next Action**: Frontend and bridge audit complete. System is verified and ready.
+
+---
+
+## Session: 2026-09-07 (Session 06)
+- **Objective**: Execute a deep, adversarial, backend-only audit of the PISTA analytics chatbot, discover real defects, prove root causes, implement minimal targeted fixes, add regression tests, and issue a formal audit report.
+- **Work Completed**:
+  1. Inspected full backend architecture (`backend/api/`, `backend/agents/`, `backend/analytics/`, `backend/mcp/`, `backend/dashboard/`, `backend/core/`, `backend/db/`).
+  2. Executed baseline test suite (`33 passed in 132s`).
+  3. Identified, reproduced, and proven 6 defects:
+     - **BUG-001 (P1)**: `MCPClientManager` concurrency crash on stdio transport due to lack of mutual exclusion.
+     - **BUG-002 (P1)**: Grain multiplication in `backend/mcp/tools/reviews.py` inflating review counts and distorting scores across multi-item orders.
+     - **BUG-003 (P2)**: Schema mismatch in `backend/agents/planner.py` emitting invalid `sort_by="order_count"` instead of `"volume"`.
+     - **BUG-004 (P2)**: Key mismatch in `backend/analytics/insight_engine.py` reading `average_score` instead of `avg_score`.
+     - **BUG-005 (P2)**: Concurrency lock vulnerability in `backend/dashboard/store.py` lacking WAL mode and busy timeouts.
+     - **BUG-006 (P2)**: State validation case-sensitivity in `backend/core/validator.py` missing in-place uppercase normalization.
+  4. Implemented minimal fixes for all 6 issues adhering strictly to invariants and non-fabrication rules.
+  5. Built automated regression test suite `tests/test_deep_audit_regressions.py` covering all 6 defects.
+  6. Verified full regression test suite (`39 passed in 97.43s`).
+  7. Formulated comprehensive audit report `docs/BACKEND_DEEP_AUDIT.md` with final verdict **READY**.
+- **Tests Run**:
+  - `pytest tests/test_deep_audit_regressions.py -v`: 6/6 PASS.
+  - `pytest tests/ -v`: 39/39 PASS.
+- **Problems Discovered**: 2 P1 and 4 P2 defects identified, proven, and fixed.
+- **Decisions Made**: Reaffirmed stdio lock serialization, pre-aggregation grain isolation, and strict parameter normalization.
+- **Next Action**: Backend audit complete. System is fully verified for production analytics queries.
+
+---
+
 ## Session: 2026-09-05 (Session 01)
 - **Objective**: Establish persistent project memory system, documentation structure, and repository skeleton according to lead AI engineer protocol.
 - **Work Completed**:
@@ -180,3 +247,84 @@ This log records recent AI pair-programming and engineering sessions.
   - All feature development remains strictly FROZEN.
   - Calibrated capability assessment permanently set to **9.3 / 10** (Advanced Bounded Analytics Copilot).
 - **Operational Status**: PRODUCTION RELEASE VERIFIED (`v1.0.0-release`). Deployment active and healthy on port 8000.
+
+---
+
+## Session: 2026-09-06 (Session 08 — PISTA V5.2 Full Capabilities Implementation & Verification)
+- **Objective**: Implement the full approved roadmap of improvements across backend and frontend: realistic multi-year/multi-category mock data generator, Server-Sent Events (SSE) progressive token streaming, interactive data table artifacts with CSV export, Chart.js click-to-drill-down interaction, copyable SQL methodology box, and end-to-end browser subagent verification.
+- **Work Completed**:
+  1. **Realistic Multi-Year & Multi-Category Data Generator (`scripts/generate_mock_data.py`)**:
+     - Distributed 99,441 orders across 20 months (`2017-01` through `2018-08`), 32,951 products across 12 top categories (`electronics`, `bed_bath_table`, `health_beauty`, `sports_leisure`, `computers_accessories`, etc.), realistic price points ($30–$120), and 10 states.
+     - Regenerated `data/olist.db` via `scratch/regenerate_db.py`.
+     - Verified with `scratch/dataset_audit.py`: 100.0% foreign key coverage, 100.0% composite PK uniqueness, delivered revenue R$ 9,481,050.00.
+  2. **SSE Progressive Streaming Endpoint (`backend/api/routes/chat.py`)**:
+     - Added `POST /api/chat/stream` emitting `event: thinking`, `event: token_start`, `event: token` (word-by-word streaming narrative), `event: artifact` (full Chart.js + raw data payload), and `event: done`.
+  3. **Interactive Tabular Artifacts & CSV Export (`frontend/app.js`, `frontend/style.css`)**:
+     - Implemented `toggleDataTable()`, `buildInteractiveTableHtml()`, and `exportTableToCsv()` storing raw query responses in a global turn registry.
+     - Styled `.data-table-container`, `.interactive-data-table`, and `.data-table-export-btn` with Warm Editorial typography and currency formatting.
+  4. **Chart.js Click-to-Drill-Down (`frontend/app.js`)**:
+     - Attached `onClick` event handlers to Chart.js bar and point elements. Clicking a category automatically triggers a monthly revenue trend drill-down; clicking a month triggers category decomposition.
+  5. **Copyable SQL Methodology Box (`frontend/app.js`, `frontend/style.css`)**:
+     - Implemented `extractSqlFromContext()` and `copySqlToClipboard()` inside the `Methodology & assumptions ▸` progressive disclosure card.
+  6. **Resilient MCP Client (`backend/mcp/client.py`)**:
+     - Added auto-reconnect retry loop in `MCPClientManager.call_tool` to recover cleanly if stdio connections drop between sessions.
+  7. **Automated & Live Verification**:
+     - Pytest suite: 33/33 PASS (`task-5815`, `task-5988`, `task-6059`).
+     - Browser subagent: verified live on `http://127.0.0.1:8000/?t=v52_verification` confirming chart rendering, data table expansion, CSV export, SQL copy box, and follow-up drill-down streaming.
+- **Tests Run**:
+  - `pytest tests/`: 33/33 PASS
+  - Browser subagent: 100% verification checklist passed across 4 captured screenshots.
+- **Operational Status**: PISTA V5.2 FULL CAPABILITIES VERIFIED.
+
+---
+
+## Session: 2026-09-06 (Session 09 — Comprehensive Human-Like Queries Benchmark & Stress Audit)
+- **Objective**: Rigorously test PISTA across real-world, natural human language queries beyond dummy test phrases, covering slang, typos, executive vagueness, multi-turn contexts, and out-of-domain boundaries.
+- **Work Completed**:
+  1. Developed automated 40-scenario benchmark suite (`scratch/run_human_stress_test.py`) testing:
+     - 10 Casual & Conversational Idioms (*"cash cow categories"*, *"dough made"*, *"rockstar merchants"*, *"buyers pissed off"*).
+     - 8 Vague & Ambiguous Executive Inquiries (*"How is business doing?"*, *"Tell me something interesting"*).
+     - 7 Typos, Misspellings & Punctuation (*"catergories by revnue"*, *"sao paolo"*, *"rio de jenero"*, *"delivry delays"*).
+     - 8 Boundary Enforcement & Anti-Hallucination (*profit margins*, *stock prices in 2027*, *clickstreams*).
+     - 7 Multi-Turn Contextual Dialogues (session state retention across timeframes and regional filters).
+  2. Strengthened `backend/agents/parameter_resolver.py` with phonetic spelling variants for Brazilian states (*"sao paolo"*, *"rio de jenero"*, *"rio de janiero"*).
+  3. Expanded `backend/agents/fallback_agent.py` and `backend/agents/planner.py` to route human vernacular (*"merchant"*, *"vendor"*, *"cash cow"*, *"flop"*, *"sentiment"*, *"dough"*, *"lagging"*).
+  4. Strengthened `backend/core/catalog_guard.py` with explicit patterns for web clickstreams and future delay prediction.
+  5. Conducted live in-browser verification via browser subagent on `http://127.0.0.1:8000/?t=human_queries_audit`:
+     - Captured `cash_cow_categories_result_1788684578656.png` (category breakdown).
+     - Captured `rockstar_merchants_result_1788684703086.png` (merchant sales & SLA).
+     - Captured `out_of_bounds_query_result_1788684754540.png` (polite refusal card).
+  6. Generated formal report in `docs/HUMAN_QUERY_AUDIT_REPORT.md`.
+- **Tests Run**:
+  - `scratch/run_human_stress_test.py`: 40/40 PASS (100.0%).
+- **Operational Status**: HUMAN NATURAL-LANGUAGE BENCHMARK VERIFIED (40/40 PASS).
+
+---
+
+## Session: 2026-09-06 (Session 10 — PISTA V5.3 Executive Infographics & Categorized Business Questions)
+- **Objective**: Provide richer, more meaningful business questions on the welcome screen and significantly enhance visual infographic quality and analytical responses.
+- **Work Completed**:
+  1. **Categorized 2x4 Welcome Grid (`frontend/app.js`, `frontend/style.css`, `frontend/index.html`)**:
+     - Replaced minimal pill list with an executive 2x4 grid structured across 4 domains:
+       - **Revenue & Growth**: *Monthly revenue trends* (full multi-year sales trajectory) & *Top grossing product lines* (leading revenue contributors).
+       - **Logistics & SLAs**: *Regional delivery speeds* (compare RJ vs SP delay rates) & *Carrier delay bottlenecks* (states with lowest SLA adherence).
+       - **Merchants & CSAT**: *Top performing sellers* (revenue volume and speed ratings) & *Customer satisfaction health* (review distributions & sentiment).
+       - **Financials**: *Payment method breakdown* (credit card, boleto, voucher shares) & *Speed vs review correlation* (Pearson statistical association).
+     - Each card features a bold title, contextual descriptor, and hover elevation.
+  2. **Multi-Metric Infographic Stat Strip (`frontend/app.js`, `frontend/style.css`)**:
+     - Added dynamic `.infographic-stat-strip` computing secondary executive KPIs (`TOTAL POOL`, `TOTAL ORDERS`, `AVG ON-TIME`, `AVG TRANSIT`).
+     - Added `.artifact-metric-row` with formatted hero values and color-coded delta indicators (`.pos`, `.neg`).
+     - Upgraded `parseInsightData()` to extract customer satisfaction ratings (`X / 5.0`) and transaction volume counts.
+  3. **Warm Editorial Visual Palettes (`backend/analytics/chart_builder.py`)**:
+     - Standardized chart colors to match the Warm Editorial design system (`#C96442` terracotta for sales/revenue, `#16A34A` green for CSAT ratings/reviews, `#D97706` amber for delay rates).
+  4. **Verification & Audit**:
+     - Pytest suite: 33/33 PASS (19.64s).
+     - Browser subagent: verified live on `http://127.0.0.1:8000/?t=v53_infographics` capturing:
+       - `welcome_screen_grid_1788685629567.png` (2x4 business domain grid).
+       - `monthly_revenue_infographic_full_1788685732487.png` (hero metric, +7.0% delta, total pool $5.69M, 59,665 orders, and terracotta bar chart).
+       - `rockstar_merchants_hero_1788685794139.png` (top seller $98,390, total pool $983,165, transit 3.9 days, rating 4.33/5).
+- **Tests Run**:
+  - `pytest tests/`: 33/33 PASS
+  - Browser subagent: 100% verification across all interactions.
+- **Operational Status**: PISTA V5.3 EXECUTIVE INFOGRAPHICS VERIFIED.
+

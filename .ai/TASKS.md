@@ -42,11 +42,16 @@ Tasks are broken down into independently verifiable units prioritized by depende
 - [x] **P2.7**: Implement FastAPI endpoints in backend/api/routes/chat.py and backend/api/routes/dashboard.py.
 - [x] **P2.8**: Implement frontend/index.html, frontend/app.js (with Chart.js instance destroy lifecycle), and frontend/style.css.
 
-## P3 — Testing, Containerization & Deliverables
-- [x] **P3.1**: Implement tests/test_sql_correctness.py (Independent ground-truth SQL vs MCP outputs, join multiplication ratio == 1.0).
-- [x] **P3.2**: Implement tests/test_mcp_contracts.py (Tool input bounds, invalid inputs, error envelopes).
-- [x] **P3.3**: Implement tests/test_acceptance_queries.py (All 10 required sample queries evaluated end-to-end).
-- [x] **P3.4**: Implement tests/test_agent_modes.py (Agent switching, LLM timeout fallback, tool timeout partial results, guardrails).
+## P3 — Testing, Verification & Production Hardening
+- [x] **P3.1**: End-to-end integration tests (tests/test_acceptance_queries.py).
+- [x] **P3.2**: MCP contract & validation tests (tests/test_mcp_contracts.py).
+- [x] **P3.3**: Agent modes & failover tests (tests/test_agent_modes.py).
+- [x] **P3.4**: SQL correctness & join tests (tests/test_sql_correctness.py).
+- [x] **P3.5**: Conversational memory tests (tests/test_conversational_memory.py).
+- [x] **P3.6**: Catalog guard & domain boundary tests (tests/test_catalog_guard.py).
+- [x] **P3.7**: Deep Backend-Only Adversarial Audit & Regression Suite (tests/test_deep_audit_regressions.py).
+- [x] **P3.8**: Frontend & Frontend-Backend Bridge Deep Audit (tests/test_frontend_bridge_contracts.py).
+- [x] **P3.9**: Full Human QA Tester & Debugger End-to-End Audit (docs/HUMAN_TESTER_DEBUG_REPORT.md).
 - [x] **P3.5**: Implement tests/test_diff_engine.py (Zero handling, epsilon edge cases, entity diffs).
 - [x] **P3.6**: Create scripts/verify_submission.py (One-command CLI evaluation script printing formatted pass/fail matrix).
 - [x] **P3.7**: Create Dockerfile and docker-compose.yml (Single-command startup on port 8000).
@@ -94,8 +99,36 @@ Tasks are broken down into independently verifiable units prioritized by depende
 - [x] **P7.12**: Phase 12 — Enhanced Visualization Dispatcher (`backend/analytics/chart_selector.py` with 5 new branches: scatter, anomaly bars, etc.).
 - [x] **P7.13**: Phase 13 — Proactive Analytical Insight Engine (`backend/analytics/insight_engine.py` with concentration-triggered follow-ups).
 - [x] **P7.14**: Phase 14 — 100-Scenario Empirical Copilot Benchmark (`scratch/benchmark_100_scenarios.py` — 96/100, 96.0% pass rate).
-- [x] **P7.15**: Phase 15 — Regression Verification & Freeze (33/33 pytest pass, all 16 invariants strictly preserved).
+## P8 — PISTA V5.2 Full Capabilities Upgrade (Completed)
+- [x] **P8.1**: Multi-Year, Multi-Category Realistic Data Generator (`scripts/generate_mock_data.py`) distributing 99,441 orders across 20 months (`2017-01` through `2018-08`), 32,951 products across 12 top categories, and 10 states with 100% composite PK uniqueness and 0 orphan foreign keys.
+- [x] **P8.2**: Server-Sent Events (SSE) Streaming Endpoint (`backend/api/routes/chat.py`) emitting `thinking`, `token`, `artifact`, and `done` events.
+- [x] **P8.3**: Interactive Tabular Artifacts with CSV Export (`frontend/app.js`, `frontend/style.css`) allowing users to expand formatted data tables and download raw CSVs.
+- [x] **P8.4**: Chart.js Click-to-Drill-Down (`frontend/app.js`) automatically submitting conversational follow-up investigations when clicking category bars or trend points.
+- [x] **P8.5**: Copyable SQL Methodology Box (`frontend/app.js`, `frontend/style.css`) with syntax styling and clipboard copy action in the progressive disclosure panel.
+- [x] **P8.6**: Auto-reconnecting MCP client (`backend/mcp/client.py`) resilient across closed stdio sessions.
+- [x] **P8.7**: Live Browser Subagent Verification on Warm Editorial theme confirming all interactive capabilities end-to-end.
+- [x] **P8.8**: Comprehensive 40-Scenario Human-Like Query Benchmark & Stress Audit (`scratch/run_human_stress_test.py`, `docs/HUMAN_QUERY_AUDIT_REPORT.md`) verifying casual idioms, typos, executive ambiguity, boundary enforcement, and multi-turn sessions (40/40 PASS, 100.0%).
 
+## P9 — PISTA V5.3 Executive Infographics & Categorized Business Questions (Completed)
+- [x] **P9.1**: 2x4 Categorized Welcome Screen Grid (`frontend/app.js`, `frontend/style.css`, `frontend/index.html`) organized into 4 strategic domains: Revenue & Growth, Logistics & SLAs, Merchants & CSAT, and Financials.
+- [x] **P9.2**: Infographic Multi-Metric KPI Strip (`frontend/app.js`, `frontend/style.css`) computing and displaying secondary executive statistics (`TOTAL POOL`, `TOTAL ORDERS`, `AVG ON-TIME`, `AVG TRANSIT`).
+- [x] **P9.3**: Multi-Metric Hero Badges & Delta Indicators (`frontend/app.js`, `frontend/style.css`) supporting CSAT rating, percentage change, and volume metrics.
+- [x] **P9.4**: Warm Editorial Chart.js Visual Palettes (`backend/analytics/chart_builder.py`, `frontend/app.js`) applying bespoke terracotta and semantic green/amber accents to all chart types.
+- [x] **P9.5**: Live Browser Subagent Verification confirming categorized grid navigation and infographic rendering.## P10 — Deep Adversarial Backend Audit & Reliability Hardening (Completed)
+- [x] **P10.1**: MCP Client Concurrency Hardening (`backend/mcp/client.py`) — Serialized `call_tool()` calls with `asyncio.Lock()` to prevent stdio pipe corruption under concurrent load (BUG-001).
+- [x] **P10.2**: Reviews Tool Grain Isolation (`backend/mcp/tools/reviews.py`) — Deduplicated review scores prior to aggregation to prevent order-item join multiplication (BUG-002).
+- [x] **P10.3**: Planner Category Sort-By Contract Alignment (`backend/agents/planner.py`) — Fixed category volume sorting to emit valid `sort_by="volume"` instead of `"order_count"` (BUG-003).
+- [x] **P10.4**: Insight Engine Key Alignment (`backend/analytics/insight_engine.py`) — Aligned customer review extraction to check `avg_score` output from tool schema (BUG-004).
+- [x] **P10.5**: Dashboard Store Concurrency Pragmas (`backend/dashboard/store.py`) — Configured WAL mode, 5000ms busy timeout, and foreign keys on SQLite connection helper (BUG-005).
+- [x] **P10.6**: State Code Uppercase Normalization (`backend/core/validator.py`) — Normalized valid Brazilian state codes to uppercase in-place (BUG-006).
+- [x] **P10.7**: Deep Audit Regression Suite (`tests/test_deep_audit_regressions.py`) — Created 6 automated unit/regression tests covering all discovered bugs (6/6 PASS).
+- [x] **P10.8**: Comprehensive Report & Verdict (`docs/BACKEND_DEEP_AUDIT.md`) — Generated deep audit report with formal verdict **READY**.
 
-
-
+## P11 — Frontend & Frontend↔Backend Deep Adversarial Audit (Completed)
+- [x] **P11.1**: Dashboard Save Payload Contract Fix (`frontend/app.js`, BUG-FB-001) — Aligned client save payload to strict Pydantic `SaveChartRequest` schema (`title`, `query`, `chart_spec`, `raw_data`, `insight`).
+- [x] **P11.2**: Persistent Dashboard Bridge Implementation (`frontend/app.js`, BUG-FB-002) — Linked pinned dashboard drawer to backend REST endpoints (`GET /api/dashboard/charts`, `DELETE /api/dashboard/charts/{id}`, `POST /api/dashboard/charts/{id}/refresh`) with DiffEngine delta presentation.
+- [x] **P11.3**: Drawer DOM Structure Normalization (`frontend/index.html`, BUG-FB-003) — Closed `.history-drawer` container before `.pinned-dashboard-drawer` to fix nested DOM tree anomaly.
+- [x] **P11.4**: Dual-Axis Scale Options Deep Merge (`frontend/app.js`, BUG-FB-004) — Preserved secondary `y1` right-aligned axis scale on `dual_axis_line` charts.
+- [x] **P11.5**: SSE Parser Chunk Boundary Persistence (`frontend/app.js`, BUG-FB-005) — Preserved `currentEvent` across packet splits in the stream consumer.
+- [x] **P11.6**: Frontend Bridge Regression Suite (`tests/test_frontend_bridge_contracts.py`) — Created automated regression tests covering dashboard save, lifecycle, dual-axis scales, and CatalogGuard refusal schema (4/4 PASS).
+- [x] **P11.7**: Comprehensive Audit Report & Verdict (`docs/FRONTEND_BRIDGE_DEEP_AUDIT.md`) — Documented 18-section audit report with final verdict **READY**.

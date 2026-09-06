@@ -19,9 +19,9 @@ class ParameterResolver:
     }
     
     STATE_MAPPINGS = {
-        "sao paulo": "SP", "são paulo": "SP", "sp": "SP",
-        "rio de janeiro": "RJ", "rio": "RJ", "rj": "RJ",
-        "minas gerais": "MG", "mg": "MG",
+        "sao paulo": "SP", "são paulo": "SP", "sp": "SP", "sao paolo": "SP", "san paulo": "SP",
+        "rio de janeiro": "RJ", "rio": "RJ", "rj": "RJ", "rio de jenero": "RJ", "rio de janiero": "RJ",
+        "minas gerais": "MG", "mg": "MG", "minas": "MG",
         "bahia": "BA", "ba": "BA",
         "parana": "PR", "paraná": "PR", "pr": "PR",
         "rio grande do sul": "RS", "rs": "RS",

@@ -3,103 +3,128 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>E-Commerce Sales Analytics Chatbot</title>
-    <!-- Google Font Inter -->
+    <title>PISTA — AI Business Analytics</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
-    <!-- Chart.js 4.x -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=5.3">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
 </head>
 <body>
-    <div class="app-layout">
-        <!-- Sidebar / Pinned Dashboard -->
-        <aside class="sidebar">
-            <div class="sidebar-header">
-                <div class="brand">
-                    <div class="brand-icon">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                            <line x1="18" y1="20" x2="18" y2="10"></line>
-                            <line x1="12" y1="20" x2="12" y2="4"></line>
-                            <line x1="6" y1="20" x2="6" y2="14"></line>
-                        </svg>
-                    </div>
-                    <div>
-                        <h2>Pinned Charts</h2>
-                        <span class="subtext">Active Dashboard</span>
-                    </div>
-                </div>
+    <div class="pista-shell">
+        <!-- Compact Left Icon Rail -->
+        <aside class="rail-nav" id="rail-nav">
+            <div class="rail-brand">
+                <span class="brand-sparkle">✦</span>
             </div>
-            
-            <div id="pinned-charts-container" class="pinned-charts-list">
-                <div class="empty-state">
-                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
-                    </svg>
-                    <p>No charts pinned yet</p>
-                    <span>Click "Pin Chart" on any query result to track it here.</span>
-                </div>
+            <div class="rail-actions">
+                <button class="rail-icon-btn" onclick="startNewChat()" title="New Chat">
+                    <i data-lucide="plus" size="18"></i>
+                </button>
+                <button class="rail-icon-btn" onclick="toggleHistoryDrawer()" title="Chat History">
+                    <i data-lucide="history" size="18"></i>
+                </button>
+            </div>
+            <div class="rail-bottom">
+                <button class="rail-icon-btn" title="Olist Dataset Connected">
+                    <span class="connected-dot"></span>
+                </button>
             </div>
         </aside>
 
-        <!-- Main Chat Area -->
-        <main class="chat-wrapper">
-            <!-- App Bar -->
-            <header class="app-header">
-                <div class="header-left">
-                    <h1>E-Commerce Analytics Chatbot</h1>
-                    <span class="badge status-live">● Live AI Engine</span>
+        <!-- Slide-out History / Saved Drawer -->
+        <div class="history-drawer" id="history-drawer">
+            <div class="drawer-header">
+                <span class="drawer-title">Recent Investigations</span>
+                <button class="drawer-close-btn" onclick="toggleHistoryDrawer()">
+                    <i data-lucide="x" size="14"></i>
+                </button>
+            </div>
+            <div class="drawer-list" id="drawer-recent-list">
+                <button class="drawer-item" onclick="submitUserQuery('Show monthly revenue for 2017')">
+                    <span class="item-title">Monthly revenue 2017</span>
+                    <span class="item-meta">Today</span>
+                </button>
+                <button class="drawer-item" onclick="submitUserQuery('What are the top 5 product categories by revenue?')">
+                    <span class="item-title">Top categories</span>
+                    <span class="item-meta">Yesterday</span>
+                </button>
+                <button class="drawer-item" onclick="submitUserQuery('Investigate delivery delays vs review scores')">
+                    <span class="item-title">Delivery vs reviews</span>
+                    <span class="item-meta">Yesterday</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Slide-out Pinned Multi-Card Dashboard Drawer -->
+        <div class="pinned-dashboard-drawer" id="pinned-dashboard-drawer">
+            <div class="drawer-header">
+                <span class="drawer-title">Pinned Analytical Dashboard</span>
+                <button class="drawer-close-btn" onclick="togglePinnedDashboardDrawer()">
+                    <i data-lucide="x" size="14"></i>
+                </button>
+            </div>
+            <div class="dashboard-controls-bar">
+                <button class="dash-action-btn" onclick="refreshPinnedDashboard()">
+                    <i data-lucide="refresh-cw" size="12"></i>
+                    <span>Refresh All</span>
+                </button>
+                <button class="dash-action-btn" onclick="exportBoardroomReport()">
+                    <i data-lucide="download" size="12"></i>
+                    <span>Export Briefing</span>
+                </button>
+            </div>
+            <div class="pinned-dashboard-grid" id="pinned-dashboard-grid">
+                <!-- Dynamically filled with pinned chart cards -->
+            </div>
+        </div>
+        <main class="chat-viewport">
+            <!-- Minimalist Top Bar -->
+            <header class="chat-topbar">
+                <div class="topbar-brand">
+                    <span class="brand-text">PISTA</span>
+                    <span class="brand-sub">· AI Business Analytics</span>
                 </div>
-                <div class="header-right">
-                    <button id="quick-clear-btn" class="header-btn" title="Clear chat history">Clear Chat</button>
+                <div class="topbar-status">
+                    <button class="topbar-action-btn" onclick="exportBoardroomReport()" title="Export Executive Boardroom Briefing">
+                        <i data-lucide="file-text" size="13"></i>
+                        <span>Executive Briefing</span>
+                    </button>
+                    <button class="topbar-action-btn" onclick="togglePinnedDashboardDrawer()" title="View Pinned Multi-Card Dashboard">
+                        <i data-lucide="layout-dashboard" size="13"></i>
+                        <span>Dashboard</span>
+                    </button>
+                    <span class="status-indicator-dot"></span>
+                    <span class="status-text">Olist Connected</span>
                 </div>
             </header>
 
-            <!-- Message Feed -->
-            <div id="chat-history" class="chat-history">
-                <!-- Welcome greeting -->
-                <div class="message-row bot">
-                    <div class="avatar bot-avatar">🤖</div>
-                    <div class="message-bubble bot-bubble">
-                        <p class="bot-text">
-                            Hello! I am your AI sales and e-commerce analytics assistant. You can ask questions about revenue trends, top product categories, seller performance, delivery on-time rates, or customer reviews.
-                        </p>
-                        <div class="sample-queries">
-                            <span class="sample-label">Try asking:</span>
-                            <button class="chip" onclick="submitSampleQuery(this.innerText)">Show me revenue for 2017 by month</button>
-                            <button class="chip" onclick="submitSampleQuery(this.innerText)">Top 5 product categories by revenue</button>
-                            <button class="chip" onclick="submitSampleQuery(this.innerText)">Compare delivery delay vs review score for the worst 5 states.</button>
-                            <button class="chip" onclick="submitSampleQuery(this.innerText)">What are the worst sellers by review score?</button>
-                        </div>
-                    </div>
-                </div>
+            <!-- Conversation Thread Area -->
+            <div class="conversation-scroll" id="conversation-scroll">
+                <!-- Welcome Screen / Conversation Turns Rendered Here -->
             </div>
 
-            <!-- Chat Input Bar -->
-            <div class="chat-input-area">
-                <form id="chat-form" onsubmit="handleSend(event)">
-                    <div class="input-box-wrapper">
-                        <input 
-                            type="text" 
-                            id="query-input" 
-                            placeholder="Ask about revenue, orders, categories, delivery delay..." 
-                            autocomplete="off"
-                            required
-                        />
-                        <button type="submit" id="send-btn" aria-label="Send message">
-                            <span>Send</span>
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <line x1="22" y1="2" x2="11" y2="13"></line>
-                                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-                            </svg>
-                        </button>
-                    </div>
-                </form>
+            <!-- Focused Bottom Message Composer -->
+            <div class="composer-outer">
+                <div class="composer-inner">
+                    <textarea 
+                        id="query-input" 
+                        placeholder="Ask PISTA anything about your sales data..." 
+                        rows="1"
+                        autocomplete="off"
+                    ></textarea>
+                    <button type="button" id="send-btn" onclick="handleSend()" title="Send">
+                        <i data-lucide="arrow-up" size="16"></i>
+                    </button>
+                </div>
             </div>
         </main>
     </div>
 
-    <script src="app.js"></script>
+    <script src="app.js?v=5.3"></script>
+    <script>
+        lucide.createIcons();
+    </script>
 </body>
 </html>

@@ -65,17 +65,29 @@ class InsightEngine:
             # 3. Seller Performance
             if tool_name == "get_seller_performance":
                 s_id = profile.get("top_seller_id", "Unknown")
+                s_st = profile.get("top_seller_state", "")
+                s_label = f"{s_id} ({s_st})" if s_st else s_id
                 s_rev = profile.get("top_seller_revenue", 0)
                 s_orders = profile.get("top_seller_orders", 0)
                 s_rating = profile.get("top_seller_rating")
                 s_speed = profile.get("top_seller_speed")
-                
-                takeaway = f"Top seller {s_id} generated ${s_rev:,.2f} across {s_orders} fulfilled orders (within the sampled seller population)."
-                driver_parts = []
-                if s_rating: driver_parts.append(f"customer satisfaction rating of {s_rating:.2f}/5")
-                if s_speed: driver_parts.append(f"average delivery speed of {s_speed:.1f} days")
-                driver = f"Performance is backed by a {', '.join(driver_parts)}." if driver_parts else "Seller leads in volume fulfillment."
-                recom = "Establish SLA tiers to reward high-volume, reliable merchants."
+                sort_col = args.get("sort_by", "revenue")
+
+                if sort_col == "delivery_speed" and s_speed:
+                    takeaway = f"Merchant {s_label} achieved the fastest delivery with an average transit of {s_speed:.1f} days across {s_orders} orders."
+                    driver = f"Customer review satisfaction averaged {s_rating:.2f}/5 stars, generating ${s_rev:,.2f} in revenue." if s_rating else f"Fulfillment generated ${s_rev:,.2f} in delivered revenue."
+                    recom = "Benchmark top fulfillment workflows to replicate swift transit times across other regional hubs."
+                elif sort_col == "rating" and s_rating:
+                    takeaway = f"Merchant {s_label} achieved top customer rating of {s_rating:.2f}/5 stars across {s_orders} orders."
+                    driver = f"Average delivery speed was {s_speed:.1f} days with total delivered volume of ${s_rev:,.2f}." if s_speed else f"Total delivered sales reached ${s_rev:,.2f}."
+                    recom = "Reward top-rated merchants with preferred search placement to enhance customer trust."
+                else:
+                    takeaway = f"Top seller {s_label} generated ${s_rev:,.2f} across {s_orders} fulfilled orders (within the sampled seller population)."
+                    driver_parts = []
+                    if s_rating: driver_parts.append(f"customer satisfaction rating of {s_rating:.2f}/5")
+                    if s_speed: driver_parts.append(f"average delivery speed of {s_speed:.1f} days")
+                    driver = f"Performance is backed by a {', '.join(driver_parts)}." if driver_parts else "Seller leads in volume fulfillment."
+                    recom = "Establish SLA tiers to reward high-volume, reliable merchants."
                 return f"{takeaway} {driver} {recom}"
 
             # 4. Payment Breakdown
@@ -107,7 +119,7 @@ class InsightEngine:
             # 6. Reviews Analysis
             if tool_name == "get_customer_review_analysis":
                 top_row = data[0]
-                avg_score = top_row.get("average_score", 5.0)
+                avg_score = top_row.get("avg_score") or top_row.get("average_score", 5.0)
                 takeaway = f"Average customer review score is {avg_score:.2f} out of 5 stars."
                 driver = "Customer sentiment indicates strong post-delivery satisfaction."
                 recom = "Analyze lower-scoring reviews to address specific shipping or packaging defects."

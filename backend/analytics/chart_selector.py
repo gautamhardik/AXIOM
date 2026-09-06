@@ -67,11 +67,20 @@ class ChartSelector:
         delay_key = next((k for k in ["delivery_speed", "delivery_delay", "delay_days", "average_delay"] if k in data[0]), None)
         has_orders = any(k in data[0] for k in ["orders", "order_count", "fulfilled_orders"])
         orders_key = next((k for k in ["orders", "order_count", "fulfilled_orders"] if k in data[0]), None)
-        entity_key = next((k for k in ["category", "state", "seller_id", "entity", "group"] if k in data[0]), None)
+        entity_key = next((k for k in ["seller_id", "category", "state", "entity", "group"] if k in data[0]), None)
 
         if entity_key and ((has_score and has_rev) or (has_score and has_delay)):
-            m1 = rev_key if (has_score and has_rev) else delay_key
-            m2 = score_key
+            # Respect sort_by if explicit
+            req_metric = args.get("sort_by")
+            if req_metric == "delivery_speed" and has_delay:
+                m1 = delay_key
+                m2 = score_key if has_score else rev_key
+            elif req_metric == "rating" and has_score:
+                m1 = score_key
+                m2 = delay_key if has_delay else rev_key
+            else:
+                m1 = rev_key if (has_score and has_rev) else delay_key
+                m2 = score_key
             
             # Check for 3+ incompatible continuous measures
             active_measures = [m for m in [rev_key, delay_key, orders_key] if m and m in data[0] and m != m1]
@@ -100,7 +109,7 @@ class ChartSelector:
             justification = "Ranked lists use sorted horizontal bars."
             if has_anomaly:
                 justification += " Anomalous entities are highlighted with markers."
-            rank_key = next((k for k in ["category", "state", "seller_id", "entity", "group"] if k in data[0]), "group")
+            rank_key = next((k for k in ["seller_id", "category", "state", "entity", "group"] if k in data[0]), "group")
             return (
                 {"type": chart_type_name, "x": rank_metric, "y": rank_key, "sort": sort},
                 None,

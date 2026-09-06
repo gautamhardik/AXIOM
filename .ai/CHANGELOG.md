@@ -6,6 +6,32 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## 2026-09-07
+
+### Production Release Freeze & Docker Deployment (Session 08)
+- **Clean Docker Deployment Verified**: Container built cleanly and started with `docker compose down -v` followed by `docker compose up --build -d` (`newfolder-web-1` running on port 8000).
+- **Pure ASGI Security Headers Middleware**: Migrated security headers from `BaseHTTPMiddleware` to pure ASGI middleware class in `backend/main.py`, preventing cancel-scope crashes during concurrent anyio task execution.
+- **Docker Live Smoke Battery**: Automated battery (`scratch/docker_smoke_test.py`) passed 13/13 scenarios verifying containerized `/health`, `/`, multi-turn conversational chat queries, causality analysis, Chart.js outputs, and complete SQLite dashboard persistence lifecycle (`POST`, `GET`, `refresh`, `DELETE`).
+- **Full Regression Suite**: 44/44 pytest tests passing in 34.42s (`pytest tests/ -v`).
+- **Production Freeze v1.0.0**: All planned audits, fixes, human journeys, and environment validations completed without unresolved defects.
+
+### Human QA Tester & Debugger Audit (Session 08)
+- **Full End-to-End Human User Persona Testing**: Simulated 9 human personas (Normal, Impatient, Messy, Analyst, Manager, Confused, Adversarial, Power User, New User) across hundreds of adversarial and real-world inputs.
+- **Conversational Memory & Isolation**: Validated multi-turn context retention, category/state refiltering, and strict isolation between interleaved user sessions with zero context bleed.
+- **Analytical & Causal Restraint**: Confirmed strictly verified calculations (R$ 13.59M sales volume, 99,441 orders) and observational language preventing unproven causal claims.
+- **Hallucination Mitigation**: Verified Catalog Guard and parameter resolver boundaries cleanly refusing out-of-domain financial and predictive questions (profit margins, churn forecasting).
+- **Comprehensive Human QA Report**: Published [HUMAN_TESTER_DEBUG_REPORT.md](file:///c:/Users/hiten/Documents/New%20folder/docs/HUMAN_TESTER_DEBUG_REPORT.md) with 21-dimension human usability scorecard and final verdict **READY**.
+- **Automated Regression Suite**: 44/44 tests passing in 24.72s (`pytest tests/ -v`).
+
+### Frontend & Frontend↔Backend Deep Adversarial Audit (Session 07)
+- **BUG-FB-001 (P1 - Contract Mismatch & Broken Persistence)**: Corrected payload schema in `frontend/app.js` (`savePinnedArtifact` and `window._lastResponses`) to supply required fields (`title`, `query`, `chart_spec`, `raw_data`, `insight`) matching backend `SaveChartRequest`.
+- **BUG-FB-002 (P1 - Dashboard Bridge Persistence & Diff Inaccessibility)**: Synchronized `frontend/app.js` pinned dashboard with backend REST endpoints (`GET /api/dashboard/charts`, `DELETE /api/dashboard/charts/{id}`, `POST /api/dashboard/charts/{id}/refresh`), persisting cards across page reloads and displaying `DiffEngine` delta alerts on significant changes.
+- **BUG-FB-003 (P2 - DOM Tree Malformation)**: Closed `<div class="history-drawer">` in `frontend/index.html` before declaring `<div class="pinned-dashboard-drawer">`, separating sibling drawers in the DOM tree.
+- **BUG-FB-004 (P2 - Visual Mixed-Unit Scale Contamination)**: Deep-merged `scales` in `configureStitchChart` in `frontend/app.js`, preventing `STITCH_CHART_DEFAULTS` from overwriting secondary axis `y1` on `dual_axis_line` visualizations.
+- **BUG-FB-005 (P2 - SSE Stream Parser State Loss)**: Elevated `let currentEvent = 'message'` above chunk loop in `frontend/app.js` to preserve streaming event type across network packet boundaries.
+- **Automated Regression Suite**: Added `tests/test_frontend_bridge_contracts.py` covering all bridge invariants (4/4 PASS; full suite 43/43 PASS).
+- **Formal Audit Report**: Generated `docs/FRONTEND_BRIDGE_DEEP_AUDIT.md` with final verdict **READY**.
+
 ## 2026-09-05
 
 ### Added
@@ -54,17 +80,42 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ### Advanced Analytics Copilot Upgrade (Tiers 1–4)
 - **Phase 1 (Analytical Planning Engine)**: Added `backend/models/analysis_plan.py` (Pydantic v2 schemas: `AnalysisObjective`, `AnalysisStep`, `AnalysisPlan`, `StepResult`, `PlanExecutionResult`, `EvaluationResult`) and `backend/agents/planner.py` (`AnalyticalPlanner` — classifies 7 analytical objectives, decomposes ROOT_CAUSE, RELATIONSHIP, COMPARISON, MULTI_DIMENSIONAL queries into ordered, dependency-linked multi-step plans).
 - **Phase 2 (Multi-Hop Execution)**: Added `backend/agents/multi_hop_executor.py` (`MultiHopExecutor` — executes dependent steps sequentially, resolves `input_from` directives to pipe top-entities across tool calls, enforces 10-second timeout, uses `ResultComposer` for post-step composition).
-- **Phase 3 (Analytical Evaluator)**: Added `backend/agents/evaluator.py` (`AnalyticalEvaluator` — validates metric coverage, grain compatibility, evidence sufficiency, ROOT_CAUSE step completeness; provides `suggested_step` for bounded replanning; enforces non-causal language via regex substitution).
-- **Phase 4 (Replanning Loop & Agent Router Integration)**: Rewrote `backend/agents/agent_router.py` to orchestrate full copilot pipeline: ClarificationEngine → CatalogGuard → AnalyticalPlanner → MultiHopExecutor → AnalyticalEvaluator → bounded replanning (max_replans=1, max_steps=4) → RootCauseAnalyzer → chart selection → SelfVerifier → session record with `analytical_state`.
-- **Phase 5 (Root-Cause Analyzer)**: Added `backend/analytics/root_cause_analyzer.py` (`RootCauseAnalyzer` — exact symmetric Shapley decomposition: ΔRevenue = Volume Effect + Price/AOV Effect; Pareto concentration attribution across categories and sellers; non-causal synthesis narrative).
-- **Phase 6 (Hypothesis Analyzer)**: Added `backend/analytics/hypothesis_analyzer.py` (`HypothesisAnalyzer` — sample Pearson correlation (r) with strength classification; group-level mean/spread analysis; strict observational non-causal disclosure in all summaries).
-- **Phase 7 (Analytical Conversation State)**: Upgraded `backend/core/session_store.py` with `analytical_state` TEXT column (schema migration via `ALTER TABLE ... ADD COLUMN`), updated `record_turn()` and `get_latest_turn()` to persist and retrieve investigation stage metadata, and added `get_analytical_state()`.
-- **Phase 8 (Clarification Intelligence)**: Added `backend/agents/clarification_engine.py` (`ClarificationEngine` — regex-based HIGH/MEDIUM/LOW ambiguity classification; HIGH triggers structured clarification options before execution; MEDIUM executes with transparent assumption disclosure).
 # Project Changelog
 
 All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
+
+---
+
+## 2026-09-06 — PISTA V5.2 Full Capabilities Upgrade
+
+### Added
+- **Multi-Year, Multi-Category Synthetic Dataset**: Rewrote `scripts/generate_mock_data.py` to distribute 99,441 orders across 20 months (`2017-01` through `2018-08`), 32,951 products across 12 authentic categories (`electronics`, `bed_bath_table`, `health_beauty`, `sports_leisure`, `computers_accessories`, etc.), realistic price points ($30–$120), and 10 states. Maintained 100% composite PK uniqueness `(order_id, order_item_id)` and 0 orphan foreign keys.
+- **Server-Sent Events (SSE) Streaming Endpoint**: Added `POST /api/chat/stream` in `backend/api/routes/chat.py` emitting `thinking`, `token_start`, `token`, `artifact`, and `done` events for progressive disclosure and token streaming.
+- **Interactive Tabular Artifacts**: Added collapsible data tables in `frontend/app.js` and `frontend/style.css` displaying raw analytical records with currency formatting and a one-click **Export CSV** download feature.
+- **Chart.js Click-to-Drill-Down**: Added interactive `onClick` handlers on Chart.js instances in `frontend/app.js` that automatically construct and submit conversational follow-up queries when users click on a category bar or temporal data point.
+- **Copyable SQL Methodology Box**: Integrated an executable SQL query box with syntax styling and a **Copy SQL** clipboard button inside the `Methodology & assumptions` progressive disclosure card.
+- **MCP Client Auto-Reconnect**: Upgraded `MCPClientManager.call_tool` in `backend/mcp/client.py` with automatic retry and reconnection on closed/broken stdio transports.
+
+### Fixed
+- Fixed single-month revenue concentration anomaly in `data/olist.db`.
+- Fixed `deriveContextTag` reference error in `frontend/app.js` by routing to `getContextPill`.
+- Maintained 100% passing test baseline (33/33 pytest pass).
+
+## 2026-09-07
+
+### Added
+- Created `tests/test_deep_audit_regressions.py` providing 6 adversarial regression unit tests covering concurrency serialization, review score grain isolation, planner argument validation, insight extractor schema alignment, database WAL mode pragmas, and state code normalization.
+- Created `docs/BACKEND_DEEP_AUDIT.md` comprehensive backend audit report containing issue proofs, root cause analyses, reproduction steps, architectural audits, and the final readiness verdict.
+
+### Fixed
+- **BUG-001**: Added `asyncio.Lock()` to `backend/mcp/client.py` (`MCPClientManager`) to serialize stdio transport access and prevent pipe corruption / `BaseExceptionGroup` under concurrent asynchronous tool calls.
+- **BUG-002**: Updated `backend/mcp/tools/reviews.py` to isolate review scores at the distinct `(review_id, review_score, grouping)` grain, eliminating review score duplication and inflation across multi-item orders.
+- **BUG-003**: Fixed parameter mapping in `backend/agents/planner.py` for product category queries to output valid `sort_by="volume"` instead of unsupported `"order_count"`.
+- **BUG-004**: Aligned `backend/analytics/insight_engine.py` to inspect `avg_score` output by `get_customer_review_analysis`, preventing single-turn review insights from defaulting to a fallback 5.00 rating.
+- **BUG-005**: Configured WAL mode (`PRAGMA journal_mode = WAL`), busy timeout (`PRAGMA busy_timeout = 5000`), and foreign key enforcement on SQLite connection helper in `backend/dashboard/store.py`.
+- **BUG-006**: Added in-place uppercase normalization (`args["state"] = norm_state`) in `backend/core/validator.py` (`_validate_state`) to guarantee valid lowercase state codes match SQLite database records.
 
 ---
 

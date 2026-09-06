@@ -9,8 +9,16 @@ class DashboardStore:
         os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
         self._init_db()
         
+    def _get_connection(self):
+        conn = sqlite3.connect(self.db_path, timeout=5.0)
+        conn.execute("PRAGMA journal_mode = WAL;")
+        conn.execute("PRAGMA synchronous = NORMAL;")
+        conn.execute("PRAGMA busy_timeout = 5000;")
+        conn.execute("PRAGMA foreign_keys = ON;")
+        return conn
+
     def _init_db(self):
-        conn = sqlite3.connect(self.db_path)
+        conn = self._get_connection()
         conn.execute('''
             CREATE TABLE IF NOT EXISTS pinned_charts (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -26,7 +34,7 @@ class DashboardStore:
         conn.close()
         
     def save_chart(self, title: str, query: str, chart_spec: dict, raw_data: list, insight: str):
-        conn = sqlite3.connect(self.db_path)
+        conn = self._get_connection()
         conn.execute('''
             INSERT INTO pinned_charts (title, query, chart_spec, raw_data, insight, created_at)
             VALUES (?, ?, ?, ?, ?, ?)
@@ -36,7 +44,7 @@ class DashboardStore:
         conn.close()
         
     def get_charts(self):
-        conn = sqlite3.connect(self.db_path)
+        conn = self._get_connection()
         conn.row_factory = sqlite3.Row
         cursor = conn.cursor()
         cursor.execute("SELECT * FROM pinned_charts ORDER BY created_at DESC")
@@ -52,7 +60,7 @@ class DashboardStore:
         return result
 
     def get_chart(self, chart_id: int):
-        conn = sqlite3.connect(self.db_path)
+        conn = self._get_connection()
         conn.row_factory = sqlite3.Row
         cursor = conn.cursor()
         cursor.execute("SELECT * FROM pinned_charts WHERE id = ?", (chart_id,))
@@ -65,13 +73,13 @@ class DashboardStore:
         return d
 
     def delete_chart(self, chart_id: int):
-        conn = sqlite3.connect(self.db_path)
+        conn = self._get_connection()
         conn.execute("DELETE FROM pinned_charts WHERE id = ?", (chart_id,))
         conn.commit()
         conn.close()
 
     def update_chart(self, chart_id: int, chart_spec: dict, raw_data: list, insight: str):
-        conn = sqlite3.connect(self.db_path)
+        conn = self._get_connection()
         conn.execute('''
             UPDATE pinned_charts 
             SET chart_spec = ?, raw_data = ?, insight = ?

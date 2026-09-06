@@ -43,15 +43,12 @@ class StatExtractor:
                     growth_pct = ((values[-1] - values[0]) / values[0]) * 100.0
                     profile["period_growth_pct"] = round(growth_pct, 1)
 
-                # Anomaly detection (Z-score > 1.8)
-                if profile["stdev"] > 0:
-                    anomalies = []
-                    for row in data:
-                        val = row.get(target_metric, 0)
-                        z = (val - profile["mean"]) / profile["stdev"]
-                        if abs(z) > 1.8:
-                            anomalies.append({"period": row.get("period"), "value": val, "z_score": round(z, 2)})
-                    profile["anomalies"] = anomalies
+                # Forecast projection for future periods
+                if len(data) >= 4:
+                    from backend.analytics.forecast_engine import ForecastEngine
+                    fore = ForecastEngine.forecast_linear_trend(data, value_key=target_metric, periods_ahead=3)
+                    profile["forecast"] = fore.get("forecast", [])
+                    profile["projected_growth"] = fore.get("growth_rate", 0.0)
 
         # 2. Category Performance
         elif tool_name == "get_product_category_performance":
@@ -79,6 +76,7 @@ class StatExtractor:
         elif tool_name == "get_seller_performance":
             top_seller = data[0]
             profile["top_seller_id"] = top_seller.get("seller_id", "Unknown")
+            profile["top_seller_state"] = top_seller.get("state")
             profile["top_seller_revenue"] = top_seller.get("revenue", 0)
             profile["top_seller_orders"] = top_seller.get("fulfilled_orders", 0)
             profile["top_seller_speed"] = top_seller.get("delivery_speed")

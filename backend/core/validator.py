@@ -52,9 +52,11 @@ class QueryPlanValidator:
 
     @staticmethod
     def _validate_state(args: dict):
-        if "state" in args:
-            if args["state"].upper() not in QueryPlanValidator.VALID_STATES:
+        if "state" in args and args["state"] is not None:
+            norm_state = str(args["state"]).strip().upper()
+            if norm_state not in QueryPlanValidator.VALID_STATES:
                 raise ValueError(f"INVALID_INPUT: Invalid state code {args['state']}")
+            args["state"] = norm_state
 
     @staticmethod
     def validate(plan: QueryPlan) -> QueryPlan:
