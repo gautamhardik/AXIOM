@@ -1,0 +1,49 @@
+import re
+
+class CatalogGuard:
+    """
+    Guards against uncomputable or out-of-domain queries before routing.
+    Ensures clear, professional refusals across all execution modes.
+    """
+    UNTRACKED_DOMAINS = [
+        (
+            r"\b(marketing roi|ad spend|advertising|campaign|cac|customer acquisition cost|ltv|lifetime value)\b",
+            "Marketing spend, ad campaigns, CAC, and customer lifetime value are not tracked in the Olist e-commerce dataset."
+        ),
+        (
+            r"\b(cart abandonment|abandon(?:ed|ing)? carts?|checkout drop-?off|bounce rate|page views?|website traffic|click-?through)\b",
+            "Website analytics, cart abandonment, and user web traffic events are not available in the Olist e-commerce dataset."
+        ),
+        (
+            r"\b(profit|net margin|operating margin|cogs|cost of goods|ebitda)\b",
+            "Product profit margins, supplier costs, and net income cannot be computed; only top-line sales price and freight revenue are recorded."
+        ),
+        (
+            r"\b(forecast|predict|next (?:month|year|quarter)|future (?:revenue|sales)|expected sales)\b",
+            "Predictive forecasting is outside the scope of historical descriptive analytics for the Olist dataset (2016-2018)."
+        ),
+        (
+            r"\b(competitors?|amazon|mercadolibre|market share)\b",
+            "External competitor pricing, market share benchmarks, and marketplace comparisons are not tracked."
+        ),
+        (
+            r"\b(demographics?|\bage\b|\bgender\b|salary|income level|ethnicity)\b",
+            "Customer demographic data (age, gender, income) is not collected in the Olist Brazilian E-Commerce dataset."
+        ),
+        (
+            r"\b(stock prices?|bitcoin|crypto|apple stock)\b",
+            "Financial market tickers, equities, and cryptocurrency are outside the domain of this retail e-commerce analytics system."
+        ),
+        (
+            r"\b(why did (?:customers? choose|seller \w+ lose))\b",
+            "Customer psychological motivations and competitor churn drivers cannot be inferred from historical transactional tables."
+        )
+    ]
+
+    @staticmethod
+    def check(query: str) -> tuple[bool, str | None]:
+        q_clean = query.lower().strip()
+        for pattern, reason in CatalogGuard.UNTRACKED_DOMAINS:
+            if re.search(pattern, q_clean):
+                return True, reason
+        return False, None

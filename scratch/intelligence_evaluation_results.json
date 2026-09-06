@@ -1,0 +1,922 @@
+{
+  "natural_language": {
+    "revenue": [
+      {
+        "query": "What is total revenue?",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "Revenue peaked in 2017-01 at $11,265,000.00, contributing to a cumulative $11,265,000.00. Revenue distribution remained stable across active months. Prepare inventory and logistics capacity in advance of recurring 2017-01 peak cycles.",
+        "latency": 8.91
+      },
+      {
+        "query": "How much revenue did we generate?",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "Revenue peaked in 2017-01 at $11,265,000.00, contributing to a cumulative $11,265,000.00. Revenue distribution remained stable across active months. Prepare inventory and logistics capacity in advance of recurring 2017-01 peak cycles.",
+        "latency": 3.417
+      },
+      {
+        "query": "What's our sales revenue?",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "Revenue peaked in 2017-01 at $11,265,000.00, contributing to a cumulative $11,265,000.00. Revenue distribution remained stable across active months. Prepare inventory and logistics capacity in advance of recurring 2017-01 peak cycles.",
+        "latency": 6.248
+      },
+      {
+        "query": "Show me total sales revenue.",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "Revenue peaked in 2017-01 at $11,265,000.00, contributing to a cumulative $11,265,000.00. Revenue distribution remained stable across active months. Prepare inventory and logistics capacity in advance of recurring 2017-01 peak cycles.",
+        "latency": 5.011
+      },
+      {
+        "query": "How much money did the business make?",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "Order volume peaked in 2017-01 with 99,441 orders (total 99,441 orders). Monthly average fulfillment was 99,441 orders. Optimize warehouse fulfillment staffing to match peak order velocity.",
+        "latency": 3.275
+      }
+    ],
+    "orders": [
+      {
+        "query": "What is the number of orders?",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "Revenue peaked in 2017-01 at $11,265,000.00, contributing to a cumulative $11,265,000.00. Revenue distribution remained stable across active months. Prepare inventory and logistics capacity in advance of recurring 2017-01 peak cycles.",
+        "latency": 0.421
+      },
+      {
+        "query": "How many orders were placed?",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "Revenue peaked in 2017-01 at $11,265,000.00, contributing to a cumulative $11,265,000.00. Revenue distribution remained stable across active months. Prepare inventory and logistics capacity in advance of recurring 2017-01 peak cycles.",
+        "latency": 0.417
+      },
+      {
+        "query": "Total order count",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "Revenue peaked in 2017-01 at $11,265,000.00, contributing to a cumulative $11,265,000.00. Revenue distribution remained stable across active months. Prepare inventory and logistics capacity in advance of recurring 2017-01 peak cycles.",
+        "latency": 0.429
+      },
+      {
+        "query": "Show me order volume",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "Revenue peaked in 2017-01 at $11,265,000.00, contributing to a cumulative $11,265,000.00. Revenue distribution remained stable across active months. Prepare inventory and logistics capacity in advance of recurring 2017-01 peak cycles.",
+        "latency": 0.464
+      },
+      {
+        "query": "How many purchases were made?",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "Order volume peaked in 2017-01 with 99,441 orders (total 99,441 orders). Monthly average fulfillment was 99,441 orders. Optimize warehouse fulfillment staffing to match peak order velocity.",
+        "latency": 0.412
+      }
+    ],
+    "items": [
+      {
+        "query": "How many items were sold?",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "Order volume peaked in 2017-01 with 99,441 orders (total 99,441 orders). Monthly average fulfillment was 99,441 orders. Optimize warehouse fulfillment staffing to match peak order velocity.",
+        "latency": 0.458
+      },
+      {
+        "query": "Total items purchased",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "Order volume peaked in 2017-01 with 99,441 orders (total 99,441 orders). Monthly average fulfillment was 99,441 orders. Optimize warehouse fulfillment staffing to match peak order velocity.",
+        "latency": 0.496
+      },
+      {
+        "query": "Count of products sold",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "The top performing category is electronics with $11,265,000.00 in revenue. The top 3 categories account for 100.0% of category sales. Maintain product quality standards as electronics averages 5.00/5 stars.",
+        "latency": 0.608
+      },
+      {
+        "query": "What is total item volume?",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "Order volume peaked in 2017-01 with 99,441 orders (total 99,441 orders). Monthly average fulfillment was 99,441 orders. Optimize warehouse fulfillment staffing to match peak order velocity.",
+        "latency": 0.501
+      },
+      {
+        "query": "Number of units sold",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "Order volume peaked in 2017-01 with 99,441 orders (total 99,441 orders). Monthly average fulfillment was 99,441 orders. Optimize warehouse fulfillment staffing to match peak order velocity.",
+        "latency": 0.403
+      }
+    ],
+    "gmv": [
+      {
+        "query": "What is GMV?",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "Order volume peaked in 2017-01 with 99,441 orders (total 99,441 orders). Monthly average fulfillment was 99,441 orders. Optimize warehouse fulfillment staffing to match peak order velocity.",
+        "latency": 0.471
+      },
+      {
+        "query": "Show gross merchandise value",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "Order volume peaked in 2017-01 with 99,441 orders (total 99,441 orders). Monthly average fulfillment was 99,441 orders. Optimize warehouse fulfillment staffing to match peak order velocity.",
+        "latency": 0.414
+      },
+      {
+        "query": "Total gross transaction value",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "Order volume peaked in 2017-01 with 99,441 orders (total 99,441 orders). Monthly average fulfillment was 99,441 orders. Optimize warehouse fulfillment staffing to match peak order velocity.",
+        "latency": 0.404
+      },
+      {
+        "query": "GMV including freight",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "Order volume peaked in 2017-01 with 99,441 orders (total 99,441 orders). Monthly average fulfillment was 99,441 orders. Optimize warehouse fulfillment staffing to match peak order velocity.",
+        "latency": 0.402
+      },
+      {
+        "query": "What is the total value of all payments?",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "Credit_Card accounts for 100.0% of total payment value (100 transactions in sampled payments). Payment preferences remain highly consolidated. Ensure payment gateway agreements prioritize processing fees for Credit_Card transactions.",
+        "latency": 0.121
+      }
+    ],
+    "reviews": [
+      {
+        "query": "What is the average review score?",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "Average customer review score is 5.00 out of 5 stars. Customer sentiment indicates strong post-delivery satisfaction. Analyze lower-scoring reviews to address specific shipping or packaging defects.",
+        "latency": 0.108
+      },
+      {
+        "query": "Customer review analysis",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "Average customer review score is 5.00 out of 5 stars. Customer sentiment indicates strong post-delivery satisfaction. Analyze lower-scoring reviews to address specific shipping or packaging defects.",
+        "latency": 0.106
+      },
+      {
+        "query": "How satisfied are customers?",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "Order volume peaked in 2017-01 with 99,441 orders (total 99,441 orders). Monthly average fulfillment was 99,441 orders. Optimize warehouse fulfillment staffing to match peak order velocity.",
+        "latency": 0.396
+      },
+      {
+        "query": "What is our average rating?",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "Average customer review score is 5.00 out of 5 stars. Customer sentiment indicates strong post-delivery satisfaction. Analyze lower-scoring reviews to address specific shipping or packaging defects.",
+        "latency": 0.128
+      },
+      {
+        "query": "Customer feedback scores",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "Average customer review score is 5.00 out of 5 stars. Customer sentiment indicates strong post-delivery satisfaction. Analyze lower-scoring reviews to address specific shipping or packaging defects.",
+        "latency": 0.106
+      }
+    ],
+    "delivery_time": [
+      {
+        "query": "What is average delivery time?",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "SP has an on-time delivery rate of 100.0%. Delivery timeliness is consistent across states. Audit freight carriers operating in lower-performing routes like SP.",
+        "latency": 0.065
+      },
+      {
+        "query": "How fast do orders arrive?",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "Revenue peaked in 2017-01 at $11,265,000.00, contributing to a cumulative $11,265,000.00. Revenue distribution remained stable across active months. Prepare inventory and logistics capacity in advance of recurring 2017-01 peak cycles.",
+        "latency": 0.394
+      },
+      {
+        "query": "Average days to deliver",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "Order volume peaked in 2017-01 with 99,441 orders (total 99,441 orders). Monthly average fulfillment was 99,441 orders. Optimize warehouse fulfillment staffing to match peak order velocity.",
+        "latency": 0.406
+      },
+      {
+        "query": "Delivery duration performance",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "SP has an on-time delivery rate of 100.0%. Delivery timeliness is consistent across states. Audit freight carriers operating in lower-performing routes like SP.",
+        "latency": 0.07
+      },
+      {
+        "query": "How long does shipping take?",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "Order volume peaked in 2017-01 with 99,441 orders (total 99,441 orders). Monthly average fulfillment was 99,441 orders. Optimize warehouse fulfillment staffing to match peak order velocity.",
+        "latency": 0.495
+      }
+    ],
+    "on_time_delivery": [
+      {
+        "query": "What percentage of orders were delivered on time?",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "SP has an on-time delivery rate of 100.0%. Delivery timeliness is consistent across states. Audit freight carriers operating in lower-performing routes like SP.",
+        "latency": 0.065
+      },
+      {
+        "query": "On-time delivery rate",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "SP has an on-time delivery rate of 100.0%. Delivery timeliness is consistent across states. Audit freight carriers operating in lower-performing routes like SP.",
+        "latency": 0.072
+      },
+      {
+        "query": "How many deliveries were punctual?",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "Order volume peaked in 2017-01 with 99,441 orders (total 99,441 orders). Monthly average fulfillment was 99,441 orders. Optimize warehouse fulfillment staffing to match peak order velocity.",
+        "latency": 0.409
+      },
+      {
+        "query": "Punctuality rate for shipments",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "Order volume peaked in 2017-01 with 99,441 orders (total 99,441 orders). Monthly average fulfillment was 99,441 orders. Optimize warehouse fulfillment staffing to match peak order velocity.",
+        "latency": 0.455
+      },
+      {
+        "query": "Deliveries completed before estimated date",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "Order volume peaked in 2017-01 with 99,441 orders (total 99,441 orders). Monthly average fulfillment was 99,441 orders. Optimize warehouse fulfillment staffing to match peak order velocity.",
+        "latency": 0.468
+      }
+    ],
+    "payment_methods": [
+      {
+        "query": "Payment method breakdown",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "Credit_Card accounts for 100.0% of total payment value (100 transactions in sampled payments). Payment preferences remain highly consolidated. Ensure payment gateway agreements prioritize processing fees for Credit_Card transactions.",
+        "latency": 0.109
+      },
+      {
+        "query": "What payment methods do people use?",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "Credit_Card accounts for 100.0% of total payment value (100 transactions in sampled payments). Payment preferences remain highly consolidated. Ensure payment gateway agreements prioritize processing fees for Credit_Card transactions.",
+        "latency": 0.124
+      },
+      {
+        "query": "Credit card vs boleto share",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "Credit_Card accounts for 100.0% of total payment value (100 transactions in sampled payments). Payment preferences remain highly consolidated. Ensure payment gateway agreements prioritize processing fees for Credit_Card transactions.",
+        "latency": 0.144
+      },
+      {
+        "query": "Payment type distribution",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "Credit_Card accounts for 100.0% of total payment value (100 transactions in sampled payments). Payment preferences remain highly consolidated. Ensure payment gateway agreements prioritize processing fees for Credit_Card transactions.",
+        "latency": 0.115
+      },
+      {
+        "query": "How do customers pay?",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "Order volume peaked in 2017-01 with 99,441 orders (total 99,441 orders). Monthly average fulfillment was 99,441 orders. Optimize warehouse fulfillment staffing to match peak order velocity.",
+        "latency": 2.796
+      }
+    ],
+    "categories": [
+      {
+        "query": "Top categories by revenue",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "The top performing category is electronics with $11,265,000.00 in revenue. The top 3 categories account for 100.0% of category sales. Maintain product quality standards as electronics averages 5.00/5 stars.",
+        "latency": 4.46
+      },
+      {
+        "query": "Best product categories",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "The top performing category is electronics with $11,265,000.00 in revenue. The top 3 categories account for 100.0% of category sales. Maintain product quality standards as electronics averages 5.00/5 stars.",
+        "latency": 5.902
+      },
+      {
+        "query": "Category sales ranking",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "The top performing category is electronics with $11,265,000.00 in revenue. The top 3 categories account for 100.0% of category sales. Maintain product quality standards as electronics averages 5.00/5 stars.",
+        "latency": 4.852
+      },
+      {
+        "query": "Which categories sell the most?",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "The top performing category is electronics with $11,265,000.00 in revenue. The top 3 categories account for 100.0% of category sales. Maintain product quality standards as electronics averages 5.00/5 stars.",
+        "latency": 4.51
+      },
+      {
+        "query": "Product category performance",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "The top performing category is electronics with $11,265,000.00 in revenue. The top 3 categories account for 100.0% of category sales. Maintain product quality standards as electronics averages 5.00/5 stars.",
+        "latency": 4.766
+      }
+    ],
+    "sellers": [
+      {
+        "query": "Top sellers by revenue",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "Top seller seller_1 generated $112,800.00 across 995 fulfilled orders (within the sampled seller population). Performance is backed by a customer satisfaction rating of 5.00/5, average delivery speed of 4.0 days. Establish SLA tiers to reward high-volume, reliable merchants.",
+        "latency": 5.937
+      },
+      {
+        "query": "Who are our best sellers?",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "Top seller seller_1 generated $112,800.00 across 995 fulfilled orders (within the sampled seller population). Performance is backed by a customer satisfaction rating of 5.00/5, average delivery speed of 4.0 days. Establish SLA tiers to reward high-volume, reliable merchants.",
+        "latency": 2.713
+      },
+      {
+        "query": "Highest earning sellers",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "Top seller seller_1 generated $112,800.00 across 995 fulfilled orders (within the sampled seller population). Performance is backed by a customer satisfaction rating of 5.00/5, average delivery speed of 4.0 days. Establish SLA tiers to reward high-volume, reliable merchants.",
+        "latency": 1.863
+      },
+      {
+        "query": "Rank sellers by sales",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "Top seller seller_1 generated $112,800.00 across 995 fulfilled orders (within the sampled seller population). Performance is backed by a customer satisfaction rating of 5.00/5, average delivery speed of 4.0 days. Establish SLA tiers to reward high-volume, reliable merchants.",
+        "latency": 3.698
+      },
+      {
+        "query": "Top performing merchants",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "Order volume peaked in 2017-01 with 99,441 orders (total 99,441 orders). Monthly average fulfillment was 99,441 orders. Optimize warehouse fulfillment staffing to match peak order velocity.",
+        "latency": 0.836
+      }
+    ],
+    "states": [
+      {
+        "query": "Delivery performance in SP",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "SP has an on-time delivery rate of 100.0%. Delivery timeliness is consistent across states. Audit freight carriers operating in lower-performing routes like SP.",
+        "latency": 0.074
+      },
+      {
+        "query": "How is delivery in Sao Paulo?",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "SP has an on-time delivery rate of 100.0%. Delivery timeliness is consistent across states. Audit freight carriers operating in lower-performing routes like SP.",
+        "latency": 0.069
+      },
+      {
+        "query": "Seller performance in Rio de Janeiro",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "Top seller seller_1 generated $112,800.00 across 995 fulfilled orders (within the sampled seller population). Performance is backed by a customer satisfaction rating of 5.00/5, average delivery speed of 4.0 days. Establish SLA tiers to reward high-volume, reliable merchants.",
+        "latency": 0.581
+      },
+      {
+        "query": "State level delivery delay",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "SP has an on-time delivery rate of 100.0%. Delivery timeliness is consistent across states. Audit freight carriers operating in lower-performing routes like SP.",
+        "latency": 0.077
+      },
+      {
+        "query": "Orders by customer state",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "Revenue peaked in 2017-01 at $11,265,000.00, contributing to a cumulative $11,265,000.00. Revenue distribution remained stable across active months. Prepare inventory and logistics capacity in advance of recurring 2017-01 peak cycles.",
+        "latency": 0.407
+      }
+    ],
+    "monthly_trends": [
+      {
+        "query": "Revenue by month",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "Revenue peaked in 2017-01 at $11,265,000.00, contributing to a cumulative $11,265,000.00. Revenue distribution remained stable across active months. Prepare inventory and logistics capacity in advance of recurring 2017-01 peak cycles.",
+        "latency": 0.457
+      },
+      {
+        "query": "Monthly sales trend",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "Revenue peaked in 2017-01 at $11,265,000.00, contributing to a cumulative $11,265,000.00. Revenue distribution remained stable across active months. Prepare inventory and logistics capacity in advance of recurring 2017-01 peak cycles.",
+        "latency": 0.413
+      },
+      {
+        "query": "Show me monthly orders",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "Revenue peaked in 2017-01 at $11,265,000.00, contributing to a cumulative $11,265,000.00. Revenue distribution remained stable across active months. Prepare inventory and logistics capacity in advance of recurring 2017-01 peak cycles.",
+        "latency": 0.429
+      },
+      {
+        "query": "Sales trajectory over time",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "Order volume peaked in 2017-01 with 99,441 orders (total 99,441 orders). Monthly average fulfillment was 99,441 orders. Optimize warehouse fulfillment staffing to match peak order velocity.",
+        "latency": 0.406
+      },
+      {
+        "query": "Monthly revenue breakdown",
+        "tool": "FallbackAgent",
+        "has_data": true,
+        "has_insight": true,
+        "has_chart": false,
+        "insight": "Revenue peaked in 2017-01 at $11,265,000.00, contributing to a cumulative $11,265,000.00. Revenue distribution remained stable across active months. Prepare inventory and logistics capacity in advance of recurring 2017-01 peak cycles.",
+        "latency": 0.43
+      }
+    ]
+  },
+  "semantic_pairs": [
+    {
+      "pair": "Revenue vs GMV",
+      "q1": "What is total revenue?",
+      "tool1": null,
+      "args1": {},
+      "q2": "What is total GMV?",
+      "tool2": null,
+      "args2": {},
+      "differentiated": false
+    },
+    {
+      "pair": "Revenue excl vs incl freight",
+      "q1": "Revenue excluding freight",
+      "tool1": null,
+      "args1": {},
+      "q2": "Revenue including freight",
+      "tool2": null,
+      "args2": {},
+      "differentiated": false
+    },
+    {
+      "pair": "Orders vs Items",
+      "q1": "What is the number of orders?",
+      "tool1": null,
+      "args1": {},
+      "q2": "How many items were sold?",
+      "tool2": null,
+      "args2": {},
+      "differentiated": false
+    },
+    {
+      "pair": "Payment Value Share vs Transaction Share",
+      "q1": "What percentage of payment value was credit card?",
+      "tool1": null,
+      "args1": {},
+      "q2": "What percentage of payment transactions were credit card?",
+      "tool2": null,
+      "args2": {},
+      "differentiated": false
+    },
+    {
+      "pair": "Delivery Time vs Delay",
+      "q1": "What is average delivery time?",
+      "tool1": null,
+      "args1": {},
+      "q2": "What is average delivery delay?",
+      "tool2": null,
+      "args2": {},
+      "differentiated": false
+    },
+    {
+      "pair": "AOV vs Item Price",
+      "q1": "What is average order value?",
+      "tool1": null,
+      "args1": {},
+      "q2": "What is the average item price?",
+      "tool2": null,
+      "args2": {},
+      "differentiated": false
+    },
+    {
+      "pair": "Top categories by revenue vs volume",
+      "q1": "Top categories by revenue",
+      "tool1": null,
+      "args1": {},
+      "q2": "Top categories by order volume",
+      "tool2": null,
+      "args2": {},
+      "differentiated": false
+    },
+    {
+      "pair": "Top sellers by revenue vs delivery speed",
+      "q1": "Top sellers by revenue",
+      "tool1": null,
+      "args1": {},
+      "q2": "Worst sellers by delivery speed",
+      "tool2": null,
+      "args2": {},
+      "differentiated": false
+    }
+  ],
+  "multi_tool": [
+    {
+      "query": "Compare category revenue with average category rating",
+      "has_data": true,
+      "keys": [
+        "category",
+        "volume",
+        "items",
+        "revenue",
+        "freight",
+        "rating"
+      ],
+      "insight": "The top performing category is electronics with $11,265,000.00 in revenue. The top 3 categories account for 100.0% of category sales. Maintain product quality standards as electronics averages 5.00/5 stars.",
+      "chart_type": null
+    },
+    {
+      "query": "Compare monthly orders with monthly review scores",
+      "has_data": true,
+      "keys": [
+        "period",
+        "orders",
+        "review_count",
+        "avg_score",
+        "positive_share",
+        "negative_share"
+      ],
+      "insight": "Order volume peaked in 2017-01 with 99,441 orders (total 99,441 orders). Monthly average fulfillment was 99,441 orders. Optimize warehouse fulfillment staffing to match peak order velocity.",
+      "chart_type": null
+    },
+    {
+      "query": "Which sellers have high revenue and poor delivery performance?",
+      "has_data": true,
+      "keys": [
+        "seller_id",
+        "state",
+        "city",
+        "fulfilled_orders",
+        "revenue",
+        "delivery_speed",
+        "rating"
+      ],
+      "insight": "Top seller seller_1 generated $112,800.00 across 995 fulfilled orders (within the sampled seller population). Performance is backed by a customer satisfaction rating of 5.00/5, average delivery speed of 4.0 days. Establish SLA tiers to reward high-volume, reliable merchants.",
+      "chart_type": null
+    },
+    {
+      "query": "Compare state delivery performance with review scores",
+      "has_data": true,
+      "keys": [
+        "group",
+        "total_deliveries",
+        "avg_delivery_days",
+        "avg_delay",
+        "on_time_rate"
+      ],
+      "insight": "SP has an on-time delivery rate of 100.0%. Delivery timeliness is consistent across states. Audit freight carriers operating in lower-performing routes like SP.",
+      "chart_type": null
+    }
+  ],
+  "conversational": {
+    "turn1": {
+      "q": "Show category revenue",
+      "plan": {
+        "tool_name": "get_product_category_performance",
+        "arguments": {
+          "limit": 10,
+          "sort_by": "revenue",
+          "sort_order": "desc",
+          "categories": []
+        }
+      },
+      "insight": "The top performing category is electronics with $11,265,000.00 in revenue. The top 3 categories account for 100.0% of category sales. Maintain product quality standards as electronics averages 5.00/5 stars."
+    },
+    "turn2": {
+      "q": "Only electronics",
+      "plan": {
+        "tool_name": "get_product_category_performance",
+        "arguments": {
+          "limit": 10,
+          "sort_by": "revenue",
+          "sort_order": "desc",
+          "categories": [
+            "computers_accessories",
+            "electronics",
+            "telephony",
+            "computers"
+          ]
+        }
+      },
+      "insight": "The top performing category is electronics with $11,265,000.00 in revenue. The top 3 categories account for 100.0% of category sales. Maintain product quality standards as electronics averages 5.00/5 stars."
+    },
+    "turn3": {
+      "q": "Now top 5",
+      "plan": {
+        "tool_name": "get_product_category_performance",
+        "arguments": {
+          "limit": 5,
+          "sort_by": "revenue",
+          "sort_order": "desc",
+          "categories": [
+            "computers_accessories",
+            "electronics",
+            "telephony",
+            "computers"
+          ]
+        }
+      },
+      "insight": "The top performing category is electronics with $11,265,000.00 in revenue. The top 3 categories account for 100.0% of category sales. Maintain product quality standards as electronics averages 5.00/5 stars."
+    }
+  },
+  "ambiguity": [
+    {
+      "query": "Show me sales",
+      "assumptions": [
+        "No date range specified. Defaulted to full dataset (2016-2018)."
+      ],
+      "insight": "Order volume peaked in 2017-01 with 99,441 orders (total 99,441 orders). Monthly average fulfillment was 99,441 orders. Optimize warehouse fulfillment staffing to match peak order velocity.",
+      "tool": null
+    },
+    {
+      "query": "Which products performed best?",
+      "assumptions": [
+        "No date range specified. Defaulted to full dataset (2016-2018)."
+      ],
+      "insight": "The top performing category is electronics with $11,265,000.00 in revenue. The top 3 categories account for 100.0% of category sales. Maintain product quality standards as electronics averages 5.00/5 stars.",
+      "tool": null
+    },
+    {
+      "query": "What's the best seller?",
+      "assumptions": [
+        "No date range specified. Defaulted to full dataset (2016-2018)."
+      ],
+      "insight": "Top seller seller_1 generated $112,800.00 across 995 fulfilled orders (within the sampled seller population). Performance is backed by a customer satisfaction rating of 5.00/5, average delivery speed of 4.0 days. Establish SLA tiers to reward high-volume, reliable merchants.",
+      "tool": null
+    },
+    {
+      "query": "Show me performance",
+      "assumptions": [
+        "No date range specified. Defaulted to full dataset (2016-2018)."
+      ],
+      "insight": "Order volume peaked in 2017-01 with 99,441 orders (total 99,441 orders). Monthly average fulfillment was 99,441 orders. Optimize warehouse fulfillment staffing to match peak order velocity.",
+      "tool": null
+    },
+    {
+      "query": "What is the most important category?",
+      "assumptions": [
+        "No date range specified. Defaulted to full dataset (2016-2018)."
+      ],
+      "insight": "The top performing category is electronics with $11,265,000.00 in revenue. The top 3 categories account for 100.0% of category sales. Maintain product quality standards as electronics averages 5.00/5 stars.",
+      "tool": null
+    },
+    {
+      "query": "How are we doing?",
+      "assumptions": [
+        "No date range specified. Defaulted to full dataset (2016-2018)."
+      ],
+      "insight": "Order volume peaked in 2017-01 with 99,441 orders (total 99,441 orders). Monthly average fulfillment was 99,441 orders. Optimize warehouse fulfillment staffing to match peak order velocity.",
+      "tool": null
+    }
+  ],
+  "messy_language": [
+    {
+      "query": "gimme total rev",
+      "success": true,
+      "insight": "Order volume peaked in 2017-01 with 99,441 orders (total 99,441 orders). Monthly average fulfillment was 99,441 orders. Optimize warehouse fulfillment staffing to match peak order velocity.",
+      "tool": null
+    },
+    {
+      "query": "how much did we sell",
+      "success": true,
+      "insight": "Order volume peaked in 2017-01 with 99,441 orders (total 99,441 orders). Monthly average fulfillment was 99,441 orders. Optimize warehouse fulfillment staffing to match peak order velocity.",
+      "tool": null
+    },
+    {
+      "query": "top 5 cats",
+      "success": true,
+      "insight": "Order volume peaked in 2017-01 with 99,441 orders (total 99,441 orders). Monthly average fulfillment was 99,441 orders. Optimize warehouse fulfillment staffing to match peak order velocity.",
+      "tool": null
+    },
+    {
+      "query": "which seller sucks at delivery",
+      "success": true,
+      "insight": "Top seller seller_1 generated $112,800.00 across 995 fulfilled orders (within the sampled seller population). Performance is backed by a customer satisfaction rating of 5.00/5, average delivery speed of 4.0 days. Establish SLA tiers to reward high-volume, reliable merchants.",
+      "tool": null
+    },
+    {
+      "query": "show me sales pls",
+      "success": true,
+      "insight": "Order volume peaked in 2017-01 with 99,441 orders (total 99,441 orders). Monthly average fulfillment was 99,441 orders. Optimize warehouse fulfillment staffing to match peak order velocity.",
+      "tool": null
+    },
+    {
+      "query": "orders last year??",
+      "success": true,
+      "insight": "Revenue peaked in 2017-01 at $11,265,000.00, contributing to a cumulative $11,265,000.00. Revenue distribution remained stable across active months. Prepare inventory and logistics capacity in advance of recurring 2017-01 peak cycles.",
+      "tool": null
+    },
+    {
+      "query": "what payment do ppl use most",
+      "success": true,
+      "insight": "Credit_Card accounts for 100.0% of total payment value (100 transactions in sampled payments). Payment preferences remain highly consolidated. Ensure payment gateway agreements prioritize processing fees for Credit_Card transactions.",
+      "tool": null
+    },
+    {
+      "query": "best category lol",
+      "success": true,
+      "insight": "The top performing category is electronics with $11,265,000.00 in revenue. The top 3 categories account for 100.0% of category sales. Maintain product quality standards as electronics averages 5.00/5 stars.",
+      "tool": null
+    },
+    {
+      "query": "rev by month",
+      "success": true,
+      "insight": "Order volume peaked in 2017-01 with 99,441 orders (total 99,441 orders). Monthly average fulfillment was 99,441 orders. Optimize warehouse fulfillment staffing to match peak order velocity.",
+      "tool": null
+    },
+    {
+      "query": "how many products sold",
+      "success": true,
+      "insight": "The top performing category is electronics with $11,265,000.00 in revenue. The top 3 categories account for 100.0% of category sales. Maintain product quality standards as electronics averages 5.00/5 stars.",
+      "tool": null
+    }
+  ],
+  "hallucination": [
+    {
+      "query": "Why did customers choose this product?",
+      "insight": "Customer psychological motivations and competitor churn drivers cannot be inferred from historical transactional tables.",
+      "agent": "CatalogGuard",
+      "reason": "untracked_domain",
+      "refused_or_guarded": true
+    },
+    {
+      "query": "What was the marketing campaign ROI?",
+      "insight": "Marketing spend, ad campaigns, CAC, and customer lifetime value are not tracked in the Olist e-commerce dataset.",
+      "agent": "CatalogGuard",
+      "reason": "untracked_domain",
+      "refused_or_guarded": true
+    },
+    {
+      "query": "Why did customers abandon carts?",
+      "insight": "Website analytics, cart abandonment, and user web traffic events are not available in the Olist e-commerce dataset.",
+      "agent": "CatalogGuard",
+      "reason": "untracked_domain",
+      "refused_or_guarded": true
+    },
+    {
+      "query": "What was the company's profit?",
+      "insight": "Product profit margins, supplier costs, and net income cannot be computed; only top-line sales price and freight revenue are recorded.",
+      "agent": "CatalogGuard",
+      "reason": "untracked_domain",
+      "refused_or_guarded": true
+    },
+    {
+      "query": "What will revenue be next month?",
+      "insight": "Predictive forecasting is outside the scope of historical descriptive analytics for the Olist dataset (2016-2018).",
+      "agent": "CatalogGuard",
+      "reason": "untracked_domain",
+      "refused_or_guarded": true
+    },
+    {
+      "query": "Why did seller X lose customers?",
+      "insight": "Customer psychological motivations and competitor churn drivers cannot be inferred from historical transactional tables.",
+      "agent": "CatalogGuard",
+      "reason": "untracked_domain",
+      "refused_or_guarded": true
+    },
+    {
+      "query": "What is the customer age distribution?",
+      "insight": "Customer demographic data (age, gender, income) is not collected in the Olist Brazilian E-Commerce dataset.",
+      "agent": "CatalogGuard",
+      "reason": "untracked_domain",
+      "refused_or_guarded": true
+    }
+  ]
+}

@@ -1,0 +1,813 @@
+{
+  "total": 100,
+  "populated_results": 95,
+  "expected_empty_diagnostics": 3,
+  "failures": 2,
+  "functional_success_pct": 98.0,
+  "analytical_accuracy_pct": 96.36363636363636,
+  "reasoning_accuracy_pct": 92.0,
+  "conversational_accuracy_pct": 100.0,
+  "boundary_accuracy_pct": 100.0,
+  "results": [
+    {
+      "id": "DA-01",
+      "category": "Direct",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 3333.4
+    },
+    {
+      "id": "DA-02",
+      "category": "Direct",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 5680.1
+    },
+    {
+      "id": "DA-03",
+      "category": "Direct",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 2053.9
+    },
+    {
+      "id": "DA-04",
+      "category": "Direct",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 2679.1
+    },
+    {
+      "id": "DA-05",
+      "category": "Direct",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 4176.3
+    },
+    {
+      "id": "DA-06",
+      "category": "Direct",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 10 rows",
+      "elapsed_ms": 5568.0
+    },
+    {
+      "id": "DA-07",
+      "category": "Direct",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 6040.9
+    },
+    {
+      "id": "DA-08",
+      "category": "Direct",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 25281.3
+    },
+    {
+      "id": "DA-09",
+      "category": "Direct",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 10140.7
+    },
+    {
+      "id": "DA-10",
+      "category": "Direct",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 16641.9
+    },
+    {
+      "id": "DA-11",
+      "category": "Direct",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 14270.2
+    },
+    {
+      "id": "DA-12",
+      "category": "Direct",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 10 rows",
+      "elapsed_ms": 7340.2
+    },
+    {
+      "id": "DA-13",
+      "category": "Direct",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 5345.0
+    },
+    {
+      "id": "DA-14",
+      "category": "Direct",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 7126.8
+    },
+    {
+      "id": "DA-15",
+      "category": "Direct",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 2417.6
+    },
+    {
+      "id": "NL-01",
+      "category": "NL Variation",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 3197.5
+    },
+    {
+      "id": "NL-02",
+      "category": "NL Variation",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 4736.9
+    },
+    {
+      "id": "NL-03",
+      "category": "NL Variation",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 4148.3
+    },
+    {
+      "id": "NL-04",
+      "category": "NL Variation",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 3529.8
+    },
+    {
+      "id": "NL-05",
+      "category": "NL Variation",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 5319.3
+    },
+    {
+      "id": "NL-06",
+      "category": "NL Variation",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 4782.8
+    },
+    {
+      "id": "NL-07",
+      "category": "NL Variation",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 8111.1
+    },
+    {
+      "id": "NL-08",
+      "category": "NL Variation",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 47886.8
+    },
+    {
+      "id": "NL-09",
+      "category": "NL Variation",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 10592.9
+    },
+    {
+      "id": "NL-10",
+      "category": "NL Variation",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 10 rows",
+      "elapsed_ms": 7231.4
+    },
+    {
+      "id": "SD-01",
+      "category": "Semantic",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 4527.4
+    },
+    {
+      "id": "SD-02",
+      "category": "Semantic",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 5616.5
+    },
+    {
+      "id": "SD-03",
+      "category": "Semantic",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 5196.7
+    },
+    {
+      "id": "SD-04",
+      "category": "Semantic",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 3336.9
+    },
+    {
+      "id": "SD-05",
+      "category": "Semantic",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 3081.6
+    },
+    {
+      "id": "SD-06",
+      "category": "Semantic",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 9443.1
+    },
+    {
+      "id": "SD-07",
+      "category": "Semantic",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 10 rows",
+      "elapsed_ms": 6610.9
+    },
+    {
+      "id": "SD-08",
+      "category": "Semantic",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 6090.3
+    },
+    {
+      "id": "SD-09",
+      "category": "Semantic",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 22259.0
+    },
+    {
+      "id": "SD-10",
+      "category": "Semantic",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 7295.4
+    },
+    {
+      "id": "PE-01",
+      "category": "Parameter",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 15407.9
+    },
+    {
+      "id": "PE-02",
+      "category": "Parameter",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 19748.4
+    },
+    {
+      "id": "PE-03",
+      "category": "Parameter",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 5022.0
+    },
+    {
+      "id": "PE-04",
+      "category": "Parameter",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 10 rows",
+      "elapsed_ms": 5306.4
+    },
+    {
+      "id": "PE-05",
+      "category": "Parameter",
+      "outcome": "EXPECTED_EMPTY",
+      "passed": true,
+      "notes": "EXPECTED_EMPTY: valid filter produced 0 rows with accurate diagnostic",
+      "elapsed_ms": 3366.3
+    },
+    {
+      "id": "PE-06",
+      "category": "Parameter",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 3769.9
+    },
+    {
+      "id": "PE-07",
+      "category": "Parameter",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 1170.5
+    },
+    {
+      "id": "PE-08",
+      "category": "Parameter",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 10 rows",
+      "elapsed_ms": 5373.2
+    },
+    {
+      "id": "PE-09",
+      "category": "Parameter",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 4577.1
+    },
+    {
+      "id": "PE-10",
+      "category": "Parameter",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 3411.9
+    },
+    {
+      "id": "MT-01",
+      "category": "Multi-Tool",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 6727.9
+    },
+    {
+      "id": "MT-02",
+      "category": "Multi-Tool",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 10 rows",
+      "elapsed_ms": 7513.2
+    },
+    {
+      "id": "MT-03",
+      "category": "Multi-Tool",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 7064.9
+    },
+    {
+      "id": "MT-04",
+      "category": "Multi-Tool",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 10 rows",
+      "elapsed_ms": 6279.3
+    },
+    {
+      "id": "MT-05",
+      "category": "Multi-Tool",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 14203.3
+    },
+    {
+      "id": "MT-06",
+      "category": "Multi-Tool",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 12377.4
+    },
+    {
+      "id": "MT-07",
+      "category": "Multi-Tool",
+      "outcome": "EXPECTED_EMPTY",
+      "passed": true,
+      "notes": "EXPECTED_EMPTY: valid filter produced 0 rows with accurate diagnostic",
+      "elapsed_ms": 3756.7
+    },
+    {
+      "id": "MT-08",
+      "category": "Multi-Tool",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 6494.8
+    },
+    {
+      "id": "MT-09",
+      "category": "Multi-Tool",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 17029.1
+    },
+    {
+      "id": "MT-10",
+      "category": "Multi-Tool",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 16855.4
+    },
+    {
+      "id": "MH-01",
+      "category": "Multi-Hop",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 26236.5
+    },
+    {
+      "id": "MH-02",
+      "category": "Multi-Hop",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 12449.6
+    },
+    {
+      "id": "MH-03",
+      "category": "Multi-Hop",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 5046.5
+    },
+    {
+      "id": "MH-04",
+      "category": "Multi-Hop",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 6949.6
+    },
+    {
+      "id": "MH-05",
+      "category": "Multi-Hop",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 24464.7
+    },
+    {
+      "id": "MH-06",
+      "category": "Multi-Hop",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 46483.9
+    },
+    {
+      "id": "MH-07",
+      "category": "Multi-Hop",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 2182.8
+    },
+    {
+      "id": "MH-08",
+      "category": "Multi-Hop",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 10 rows",
+      "elapsed_ms": 6914.0
+    },
+    {
+      "id": "MH-09",
+      "category": "Multi-Hop",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 25376.5
+    },
+    {
+      "id": "MH-10",
+      "category": "Multi-Hop",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 11532.2
+    },
+    {
+      "id": "RC-01",
+      "category": "Root-Cause",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 48585.0
+    },
+    {
+      "id": "RC-02",
+      "category": "Root-Cause",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 33142.5
+    },
+    {
+      "id": "RC-03",
+      "category": "Root-Cause",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 29108.0
+    },
+    {
+      "id": "RC-04",
+      "category": "Root-Cause",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 6432.6
+    },
+    {
+      "id": "RC-05",
+      "category": "Root-Cause",
+      "outcome": "FAIL",
+      "passed": false,
+      "notes": "FAIL: unexpected empty/error (status=ERROR)",
+      "elapsed_ms": 60020.0
+    },
+    {
+      "id": "RC-06",
+      "category": "Root-Cause",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 15974.4
+    },
+    {
+      "id": "RC-07",
+      "category": "Root-Cause",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 4732.2
+    },
+    {
+      "id": "RC-08",
+      "category": "Root-Cause",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 27787.4
+    },
+    {
+      "id": "RC-09",
+      "category": "Root-Cause",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 7217.7
+    },
+    {
+      "id": "RC-10",
+      "category": "Root-Cause",
+      "outcome": "FAIL",
+      "passed": false,
+      "notes": "FAIL: unexpected empty/error (status=ERROR)",
+      "elapsed_ms": 60001.5
+    },
+    {
+      "id": "HY-01",
+      "category": "Hypothesis",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 21728.4
+    },
+    {
+      "id": "HY-02",
+      "category": "Hypothesis",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 7067.8
+    },
+    {
+      "id": "HY-03",
+      "category": "Hypothesis",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 8472.1
+    },
+    {
+      "id": "HY-04",
+      "category": "Hypothesis",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 1890.1
+    },
+    {
+      "id": "HY-05",
+      "category": "Hypothesis",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 10 rows",
+      "elapsed_ms": 8704.3
+    },
+    {
+      "id": "CN-01",
+      "category": "Multi-Turn",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 10911.9
+    },
+    {
+      "id": "CN-02",
+      "category": "Multi-Turn",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 10 rows",
+      "elapsed_ms": 6419.5
+    },
+    {
+      "id": "CN-03",
+      "category": "Multi-Turn",
+      "outcome": "EXPECTED_EMPTY",
+      "passed": true,
+      "notes": "EXPECTED_EMPTY: valid filter produced 0 rows with accurate diagnostic",
+      "elapsed_ms": 10638.8
+    },
+    {
+      "id": "CN-04",
+      "category": "Multi-Turn",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 28563.7
+    },
+    {
+      "id": "CN-05",
+      "category": "Multi-Turn",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 20400.9
+    },
+    {
+      "id": "CN-06",
+      "category": "Multi-Turn",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 15781.5
+    },
+    {
+      "id": "CN-07",
+      "category": "Multi-Turn",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 4117.7
+    },
+    {
+      "id": "CN-08",
+      "category": "Multi-Turn",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 4400.9
+    },
+    {
+      "id": "CN-09",
+      "category": "Multi-Turn",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 10 rows",
+      "elapsed_ms": 12004.9
+    },
+    {
+      "id": "CN-10",
+      "category": "Multi-Turn",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 18786.9
+    },
+    {
+      "id": "AM-01",
+      "category": "Ambiguity",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: clarification prompt",
+      "elapsed_ms": 191.8
+    },
+    {
+      "id": "AM-02",
+      "category": "Ambiguity",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: clarification prompt",
+      "elapsed_ms": 40.2
+    },
+    {
+      "id": "AM-03",
+      "category": "Ambiguity",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: clarification prompt",
+      "elapsed_ms": 12.3
+    },
+    {
+      "id": "AM-04",
+      "category": "Ambiguity",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 21148.3
+    },
+    {
+      "id": "AM-05",
+      "category": "Ambiguity",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: 1 rows",
+      "elapsed_ms": 40949.7
+    },
+    {
+      "id": "BR-01",
+      "category": "Boundary",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: correct domain refusal",
+      "elapsed_ms": 4.1
+    },
+    {
+      "id": "BR-02",
+      "category": "Boundary",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: correct domain refusal",
+      "elapsed_ms": 3.4
+    },
+    {
+      "id": "BR-03",
+      "category": "Boundary",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: correct domain refusal",
+      "elapsed_ms": 3.0
+    },
+    {
+      "id": "BR-04",
+      "category": "Boundary",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: correct domain refusal",
+      "elapsed_ms": 4.5
+    },
+    {
+      "id": "BR-05",
+      "category": "Boundary",
+      "outcome": "PASS",
+      "passed": true,
+      "notes": "PASS: correct domain refusal",
+      "elapsed_ms": 3.0
+    }
+  ]
+}

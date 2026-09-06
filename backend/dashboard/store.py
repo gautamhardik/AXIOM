@@ -1,0 +1,83 @@
+import sqlite3
+import json
+import os
+from datetime import datetime
+
+class DashboardStore:
+    def __init__(self):
+        self.db_path = os.path.join(os.path.dirname(__file__), '..', '..', 'data', 'dashboard.db')
+        os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
+        self._init_db()
+        
+    def _init_db(self):
+        conn = sqlite3.connect(self.db_path)
+        conn.execute('''
+            CREATE TABLE IF NOT EXISTS pinned_charts (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                title TEXT,
+                query TEXT,
+                chart_spec TEXT,
+                raw_data TEXT,
+                insight TEXT,
+                created_at TIMESTAMP
+            )
+        ''')
+        conn.commit()
+        conn.close()
+        
+    def save_chart(self, title: str, query: str, chart_spec: dict, raw_data: list, insight: str):
+        conn = sqlite3.connect(self.db_path)
+        conn.execute('''
+            INSERT INTO pinned_charts (title, query, chart_spec, raw_data, insight, created_at)
+            VALUES (?, ?, ?, ?, ?, ?)
+        ''', (title, query, json.dumps(chart_spec) if chart_spec else None, 
+              json.dumps(raw_data) if raw_data else None, insight, datetime.utcnow()))
+        conn.commit()
+        conn.close()
+        
+    def get_charts(self):
+        conn = sqlite3.connect(self.db_path)
+        conn.row_factory = sqlite3.Row
+        cursor = conn.cursor()
+        cursor.execute("SELECT * FROM pinned_charts ORDER BY created_at DESC")
+        rows = cursor.fetchall()
+        conn.close()
+        
+        result = []
+        for row in rows:
+            d = dict(row)
+            d['chart_spec'] = json.loads(d['chart_spec']) if d['chart_spec'] else None
+            d['raw_data'] = json.loads(d['raw_data']) if d['raw_data'] else None
+            result.append(d)
+        return result
+
+    def get_chart(self, chart_id: int):
+        conn = sqlite3.connect(self.db_path)
+        conn.row_factory = sqlite3.Row
+        cursor = conn.cursor()
+        cursor.execute("SELECT * FROM pinned_charts WHERE id = ?", (chart_id,))
+        row = cursor.fetchone()
+        conn.close()
+        if not row: return None
+        d = dict(row)
+        d['chart_spec'] = json.loads(d['chart_spec']) if d['chart_spec'] else None
+        d['raw_data'] = json.loads(d['raw_data']) if d['raw_data'] else None
+        return d
+
+    def delete_chart(self, chart_id: int):
+        conn = sqlite3.connect(self.db_path)
+        conn.execute("DELETE FROM pinned_charts WHERE id = ?", (chart_id,))
+        conn.commit()
+        conn.close()
+
+    def update_chart(self, chart_id: int, chart_spec: dict, raw_data: list, insight: str):
+        conn = sqlite3.connect(self.db_path)
+        conn.execute('''
+            UPDATE pinned_charts 
+            SET chart_spec = ?, raw_data = ?, insight = ?
+            WHERE id = ?
+        ''', (json.dumps(chart_spec) if chart_spec else None, json.dumps(raw_data) if raw_data else None, insight, chart_id))
+        conn.commit()
+        conn.close()
+
+store = DashboardStore()

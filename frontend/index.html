@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Commerce Sales Analytics Chatbot</title>
+    <!-- Google Font Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <!-- Chart.js 4.x -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Sidebar / Pinned Dashboard -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="brand">
+                    <div class="brand-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="20" x2="18" y2="10"></line>
+                            <line x1="12" y1="20" x2="12" y2="4"></line>
+                            <line x1="6" y1="20" x2="6" y2="14"></line>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2>Pinned Charts</h2>
+                        <span class="subtext">Active Dashboard</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="pinned-charts-container" class="pinned-charts-list">
+                <div class="empty-state">
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                    </svg>
+                    <p>No charts pinned yet</p>
+                    <span>Click "Pin Chart" on any query result to track it here.</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Chat Area -->
+        <main class="chat-wrapper">
+            <!-- App Bar -->
+            <header class="app-header">
+                <div class="header-left">
+                    <h1>E-Commerce Analytics Chatbot</h1>
+                    <span class="badge status-live">● Live AI Engine</span>
+                </div>
+                <div class="header-right">
+                    <button id="quick-clear-btn" class="header-btn" title="Clear chat history">Clear Chat</button>
+                </div>
+            </header>
+
+            <!-- Message Feed -->
+            <div id="chat-history" class="chat-history">
+                <!-- Welcome greeting -->
+                <div class="message-row bot">
+                    <div class="avatar bot-avatar">🤖</div>
+                    <div class="message-bubble bot-bubble">
+                        <p class="bot-text">
+                            Hello! I am your AI sales and e-commerce analytics assistant. You can ask questions about revenue trends, top product categories, seller performance, delivery on-time rates, or customer reviews.
+                        </p>
+                        <div class="sample-queries">
+                            <span class="sample-label">Try asking:</span>
+                            <button class="chip" onclick="submitSampleQuery(this.innerText)">Show me revenue for 2017 by month</button>
+                            <button class="chip" onclick="submitSampleQuery(this.innerText)">Top 5 product categories by revenue</button>
+                            <button class="chip" onclick="submitSampleQuery(this.innerText)">Compare delivery delay vs review score for the worst 5 states.</button>
+                            <button class="chip" onclick="submitSampleQuery(this.innerText)">What are the worst sellers by review score?</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat Input Bar -->
+            <div class="chat-input-area">
+                <form id="chat-form" onsubmit="handleSend(event)">
+                    <div class="input-box-wrapper">
+                        <input 
+                            type="text" 
+                            id="query-input" 
+                            placeholder="Ask about revenue, orders, categories, delivery delay..." 
+                            autocomplete="off"
+                            required
+                        />
+                        <button type="submit" id="send-btn" aria-label="Send message">
+                            <span>Send</span>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="22" y1="2" x2="11" y2="13"></line>
+                                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                            </svg>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
