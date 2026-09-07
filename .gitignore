@@ -50,3 +50,7 @@ data/BOOTSTRAP_COMPLETE
 *.swo
 .DS_Store
 Thumbs.db
+*.log
+
+# Generated test/benchmark outputs
+scratch/*.json
