@@ -20,3 +20,9 @@ dependencies = [
 
 [tool.setuptools.packages.find]
 include = ["backend*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+norecursedirs = ["benchmarks", "tests/benchmarks"]
+addopts = "--ignore=tests/benchmarks"
+python_files = ["test_*.py"]

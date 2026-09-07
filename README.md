@@ -11,14 +11,28 @@ An AI-powered dashboard and API for analyzing the Olist E-commerce dataset.
 - **Safe Execution**: SQL schemas are frozen, queries are paramterized, and out-of-domain guardrails prevent off-topic generations.
 
 ## Quick Start
-1. Place dataset zip in `data/raw/` or run `backend.db.bootstrap`.
-2. Start server: `python -m uvicorn backend.main:app --reload`
+1. Place dataset CSVs in `data/raw/` or run `python -m backend.db.loader`.
+2. Start server: `uvicorn backend.main:app --port 8000` or `docker compose up --build`
 3. View frontend at `http://localhost:8000`.
 
 ## Testing
-Run the complete testing suite via `pytest`:
-- `test_acceptance_queries.py`: Tests the 10 Gold Standard queries.
-- `test_agent_modes.py`: Validates LLM and Fallback modes failover.
-- `test_sql_correctness.py`: Checks exact numeric match rules.
-- `test_mcp_contracts.py`: Validates the MCP tools schema.
-- `test_diff_engine.py`: Tests dashboard state differentiation math.
+Run the complete automated test suite (44 tests):
+```bash
+pytest tests/ -v
+```
+
+To run deep benchmarks and human QA battery:
+```bash
+python tests/benchmarks/benchmark_100_scenarios.py
+python tests/benchmarks/comprehensive_human_qa.py
+python tests/benchmarks/docker_smoke_test.py
+```
+
+## Repository Structure
+- `backend/`: FastAPI server, multi-agent planners, MCP tools, and SQLite models.
+- `frontend/`: Single-page analytics interface (HTML, CSS, Chart.js app.js).
+- `tests/`: 44 regression and integration tests, plus `tests/benchmarks/` for load and stress testing.
+- `scripts/`: Data generation and submission verification utilities.
+- `docs/`: System documentation, audit logs (`docs/audits/`), and specifications (`docs/specs/`).
+- `data/`: SQLite databases (`olist.db`, `dashboard.db`) and raw Olist CSVs (`data/raw/`).
+

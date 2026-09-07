@@ -17,7 +17,10 @@ data/*.db
 data/*.db-wal
 data/*.db-shm
 data/BOOTSTRAP_COMPLETE
-scratch/*.json
+tests
+docs
+scratch
+.ai
 .env
 .vscode
 .idea
