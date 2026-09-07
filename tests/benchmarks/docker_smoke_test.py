@@ -2,7 +2,7 @@ import asyncio
 import httpx
 import json
 
-BASE_URL = "http://localhost:8000"
+BASE_URL = "http://127.0.0.1:8000"
 
 async def run_docker_smoke():
     print("=== DOCKER LIVE SMOKE TEST BATTERY ===")
