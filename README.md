@@ -28,6 +28,12 @@
 13. [Project Directory Layout](#-project-directory-layout)
 
 ---
+## 🎬 Demo
+
+
+https://github.com/user-attachments/assets/3f101a3d-b2e1-49ee-883e-bff0c9e6720c
+
+
 
 ## 💡 Key Capabilities
 
