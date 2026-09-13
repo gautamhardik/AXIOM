@@ -3,30 +3,38 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PISTA — AI Business Analytics</title>
+    <title>AXIOM — Ask. Analyze. Understand.</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=5.3">
+    <link rel="stylesheet" href="style.css?v=7.2">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
 </head>
 <body>
     <div class="pista-shell">
         <!-- Compact Left Icon Rail -->
         <aside class="rail-nav" id="rail-nav">
-            <div class="rail-brand">
+            <div class="rail-brand" title="AXIOM — Ask. Analyze. Understand.">
                 <span class="brand-sparkle">✦</span>
             </div>
             <div class="rail-actions">
-                <button class="rail-icon-btn" onclick="startNewChat()" title="New Chat">
+                <button class="rail-icon-btn" onclick="startNewChat()" title="New Chat (Ctrl+N)">
                     <i data-lucide="plus" size="18"></i>
                 </button>
-                <button class="rail-icon-btn" onclick="toggleHistoryDrawer()" title="Chat History">
+                <button class="rail-icon-btn" onclick="toggleHistoryDrawer()" title="Recent Investigations">
                     <i data-lucide="history" size="18"></i>
+                </button>
+                <button class="rail-icon-btn" onclick="togglePinnedDashboardDrawer()" title="Pinned Analytical Dashboard (Ctrl+/)">
+                    <i data-lucide="layout-dashboard" size="18"></i>
                 </button>
             </div>
             <div class="rail-bottom">
+                <button class="rail-icon-btn" id="theme-toggle-btn" onclick="toggleTheme()" title="Toggle Dark / Warm Light Theme">
+                    <i data-lucide="moon" size="17" id="theme-icon"></i>
+                </button>
                 <button class="rail-icon-btn" title="Olist Dataset Connected">
                     <span class="connected-dot"></span>
                 </button>
@@ -66,13 +74,17 @@
                 </button>
             </div>
             <div class="dashboard-controls-bar">
-                <button class="dash-action-btn" onclick="refreshPinnedDashboard()">
+                <button class="dash-action-btn" onclick="refreshPinnedDashboard()" title="Re-query all pinned cards and check for diffs">
                     <i data-lucide="refresh-cw" size="12"></i>
                     <span>Refresh All</span>
                 </button>
-                <button class="dash-action-btn" onclick="exportBoardroomReport()">
+                <button class="dash-action-btn" onclick="exportBoardroomReport()" title="Export executive briefing report">
                     <i data-lucide="download" size="12"></i>
-                    <span>Export Briefing</span>
+                    <span>Briefing</span>
+                </button>
+                <button class="dash-action-btn danger-btn" onclick="clearAllPinnedCharts()" title="Remove all pinned charts">
+                    <i data-lucide="trash-2" size="12"></i>
+                    <span>Clear All</span>
                 </button>
             </div>
             <div class="pinned-dashboard-grid" id="pinned-dashboard-grid">
@@ -83,15 +95,15 @@
             <!-- Minimalist Top Bar -->
             <header class="chat-topbar">
                 <div class="topbar-brand">
-                    <span class="brand-text">PISTA</span>
-                    <span class="brand-sub">· AI Business Analytics</span>
+                    <span class="brand-text">AXIOM</span>
+                    <span class="brand-sub">· Ask. Analyze. Understand.</span>
                 </div>
                 <div class="topbar-status">
                     <button class="topbar-action-btn" onclick="exportBoardroomReport()" title="Export Executive Boardroom Briefing">
                         <i data-lucide="file-text" size="13"></i>
                         <span>Executive Briefing</span>
                     </button>
-                    <button class="topbar-action-btn" onclick="togglePinnedDashboardDrawer()" title="View Pinned Multi-Card Dashboard">
+                    <button class="topbar-action-btn" onclick="togglePinnedDashboardDrawer()" title="View Pinned Multi-Card Dashboard (Ctrl+/)">
                         <i data-lucide="layout-dashboard" size="13"></i>
                         <span>Dashboard</span>
                     </button>
@@ -110,7 +122,7 @@
                 <div class="composer-inner">
                     <textarea 
                         id="query-input" 
-                        placeholder="Ask PISTA anything about your sales data..." 
+                        placeholder="Ask AXIOM anything about your sales data (Press Enter to send, Shift+Enter for newline)..." 
                         rows="1"
                         autocomplete="off"
                     ></textarea>
@@ -118,11 +130,14 @@
                         <i data-lucide="arrow-up" size="16"></i>
                     </button>
                 </div>
+                <div class="composer-hint">
+                    <span>Tip: Press <kbd>Ctrl</kbd> + <kbd>K</kbd> to focus · <kbd>Ctrl</kbd> + <kbd>/</kbd> for Dashboard · <kbd>Esc</kbd> to close drawers</span>
+                </div>
             </div>
         </main>
     </div>
 
-    <script src="app.js?v=5.3"></script>
+    <script src="app.js?v=7.9"></script>
     <script>
         lucide.createIcons();
     </script>

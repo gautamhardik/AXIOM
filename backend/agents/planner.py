@@ -163,8 +163,10 @@ class AnalyticalPlanner:
 
         # 3. MULTI-DIMENSIONAL / COMPARISON
         if objective in (AnalysisObjective.COMPARISON, AnalysisObjective.MULTI_DIMENSIONAL):
+            prev_tool = inherited.get("inherited_tool") if inherited else None
+            is_cat_context = ("category" in p or "product" in p or bool(categories) or prev_tool == "get_product_category_performance")
             if "review" in p or "rating" in p:
-                if "category" in p or "product" in p:
+                if is_cat_context:
                     c_args = {"limit": limit, "sort_by": "revenue"}
                     if categories:
                         c_args["categories"] = categories
@@ -181,6 +183,7 @@ class AnalyticalPlanner:
                         tool_name="get_customer_review_analysis",
                         arguments={"group_by": "category"},
                         depends_on=[1],
+                        input_from={"categories": "top_entities:category"},
                         expected_output="category",
                         reason="Multi-dimensional comparison of sales revenue vs customer rating"
                     ))
@@ -240,7 +243,7 @@ class AnalyticalPlanner:
                     arguments=s_args,
                     expected_output="seller_id"
                 ))
-            else:
+            elif any(k in p for k in ["order", "revenue", "sales", "trend", "volume", "month", "quarter", "year", "growth", "dough", "earnings", "gross"]):
                 # Direct comparison on orders / revenue
                 t_args = {"metric": "both", "group_by": "month"}
                 if from_date and to_date:
@@ -317,9 +320,9 @@ class AnalyticalPlanner:
                 arguments={"group_by": group_by},
                 expected_output="period" if group_by == "month" else "overall"
             ))
-        else:
-            # Default to order trends
-            metric = "orders" if ("order" in p or "volume" in p) else "revenue"
+        elif any(k in p for k in ["order", "revenue", "sales", "trend", "volume", "month", "quarter", "year", "growth", "dough", "earnings", "gross", "evolution"]):
+            # Order or revenue trends
+            metric = "orders" if ("order" in p or "volume" in p) and "revenue" not in p and "sales" not in p else ("revenue" if ("revenue" in p or "sales" in p) and "order" not in p else "both")
             group_by = "quarter" if "quarter" in p else ("year" if "year" in p else "month")
             t_args = {"metric": metric, "group_by": group_by}
             if from_date and to_date:

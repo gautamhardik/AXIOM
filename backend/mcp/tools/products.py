@@ -44,15 +44,24 @@ def execute(arguments: dict) -> str:
         JOIN product_base pb ON di.product_id = pb.product_id
         GROUP BY pb.category
     ),
-    review_agg AS (
-        SELECT pb.category,
-               AVG(r.review_score) as rating
-        FROM order_reviews r
+    deduped_reviews AS (
+        SELECT order_id, AVG(review_score) as order_review_score
+        FROM order_reviews
+        GROUP BY order_id
+    ),
+    review_base AS (
+        SELECT DISTINCT r.order_id, pb.category, r.order_review_score as review_score
+        FROM deduped_reviews r
         JOIN orders o ON r.order_id = o.order_id
         JOIN order_items oi ON r.order_id = oi.order_id
         JOIN product_base pb ON oi.product_id = pb.product_id
         WHERE o.order_status = 'delivered'
-        GROUP BY pb.category
+    ),
+    review_agg AS (
+        SELECT category,
+               AVG(review_score) as rating
+        FROM review_base
+        GROUP BY category
     )
     SELECT i.category, i.volume, i.items, i.revenue, i.freight, r.rating
     FROM item_agg i

@@ -122,11 +122,11 @@ conn.execute("PRAGMA cache_size = -64000;") # 64MB memory cache
 ### FastAPI Startup Health Check
 During FastAPI lifespan initialization:
 1. Spawns MCP client subprocess.
-2. Calls `list_tools()` and verifies all 6 required tools are present:
-   `get_order_trends`, `get_product_category_performance`, `get_seller_performance`, `get_customer_review_analysis`, `get_payment_breakdown`, `get_delivery_performance`.
+2. Calls `list_tools()` and verifies all core tools are present:
+   `get_order_trends`, `get_product_category_performance`, `get_seller_performance`, `get_customer_review_analysis`, `get_payment_breakdown`, `get_delivery_performance`, and `execute_semantic_query` (Phase 3 Semantic Engine).
 3. If unhealthy, sets app status to `MCP_UNAVAILABLE` and returns structured JSON errors.
 
-### The 6 Specialized MCP Tool Contracts
+### The MCP Tool Contracts
 All tools return:
 ```json
 {

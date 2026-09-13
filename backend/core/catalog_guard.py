@@ -45,6 +45,14 @@ class CatalogGuard:
         (
             r"\b(predict when|forecast when|predict.*delay)\b",
             "Predictive operational risk forecasting is outside the scope of historical descriptive analytics for the Olist dataset."
+        ),
+        (
+            r"\b(what('?s| is) the (day|date|time)( today)?|what day is (it|today)|what is today('?s)? date|current (date|time|day))\b",
+            "I am an e-commerce sales analytics assistant specialized in analyzing the historical Olist dataset (2016-2018). I do not track real-time calendar dates, current time, or live system clocks."
+        ),
+        (
+            r"\b(weather|temperature|forecast for today|who won|score of the game|tell me a joke|who is the president)\b",
+            "General knowledge, current weather, and live events are outside the scope of this historical retail e-commerce analytics system."
         )
     ]
 

@@ -12,3 +12,4 @@ class AgentResponse(BaseModel):
     insight: Optional[str] = None
     assumptions: Optional[List[str]] = None
     query_context: Optional[Dict[str, Any]] = None
+    follow_up_suggestions: Optional[List[Dict[str, str]]] = None

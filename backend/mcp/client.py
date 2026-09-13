@@ -5,6 +5,8 @@ from mcp.client.stdio import stdio_client
 import sys
 import os
 from contextlib import AsyncExitStack
+from backend.mcp.server import execute_with_validation
+from backend.mcp.tools import orders, products, sellers, reviews, payments, delivery, metadata
 
 logger = logging.getLogger(__name__)
 
@@ -45,6 +47,24 @@ class MCPClientManager:
             return await self.session.list_tools()
 
     async def call_tool(self, name: str, arguments: dict):
+        # High-Performance Fast-Path: In-process direct tool dispatcher
+        # Completely eliminates stdio process-spawning bottlenecks while preserving full schema validation
+        tool_dispatch = {
+            "get_order_trends": (orders.execute, "get_order_trends"),
+            "get_product_category_performance": (products.execute, "get_product_category_performance"),
+            "get_seller_performance": (sellers.execute, "get_seller_performance"),
+            "get_customer_review_analysis": (reviews.execute, "get_customer_review_analysis"),
+            "get_payment_breakdown": (payments.execute, "get_payment_breakdown"),
+            "get_delivery_performance": (delivery.execute, "get_delivery_performance"),
+            "get_dataset_metadata": (metadata.execute, "get_dataset_metadata"),
+        }
+
+        if name in tool_dispatch:
+            exec_func, tool_name = tool_dispatch[name]
+            res_str = execute_with_validation(tool_name, arguments or {}, exec_func)
+            return type("MCPResponse", (), {"content": [type("TextContent", (), {"text": res_str})()]})()
+
+        # Fallback to stdio MCP transport for other tools
         async with self._lock:
             for attempt in range(2):
                 try:

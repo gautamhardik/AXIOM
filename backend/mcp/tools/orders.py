@@ -24,41 +24,32 @@ def execute(arguments: dict) -> str:
     else:
         period_expr = "strftime('%Y-%m', o.order_purchase_timestamp)"
 
+    cust_join = "LEFT JOIN customers c ON o.customer_id = c.customer_id" if state else ""
+    state_filter = "AND c.customer_state = ?" if state else ""
+
     query = f"""
-    WITH order_base AS (
-        SELECT o.order_id, 
-               {period_expr} as period,
-               c.customer_state as state,
-               o.order_purchase_timestamp
-        FROM orders o
-        LEFT JOIN customers c ON o.customer_id = c.customer_id
-        WHERE o.order_status = 'delivered'
-    ),
-    revenue_agg AS (
-        SELECT oi.order_id, SUM(oi.price) as revenue
-        FROM order_items oi
-        GROUP BY oi.order_id
-    )
-    SELECT ob.period, 
-           COUNT(DISTINCT ob.order_id) as orders,
-           SUM(COALESCE(ra.revenue, 0)) as revenue
-    FROM order_base ob
-    LEFT JOIN revenue_agg ra ON ob.order_id = ra.order_id
-    WHERE 1=1
+    SELECT 
+        {period_expr} as period,
+        COUNT(DISTINCT o.order_id) as orders,
+        SUM(oi.price) as revenue
+    FROM orders o
+    JOIN order_items oi ON o.order_id = oi.order_id
+    {cust_join}
+    WHERE o.order_status = 'delivered'
     """
     
     params = []
     if from_date:
-        query += " AND ob.order_purchase_timestamp >= ? "
+        query += " AND o.order_purchase_timestamp >= ? "
         params.append(from_date)
     if to_date:
-        query += " AND ob.order_purchase_timestamp <= ? "
+        query += " AND o.order_purchase_timestamp <= ? "
         params.append(to_date)
     if state:
-        query += " AND ob.state = ? "
+        query += " " + state_filter + " "
         params.append(state)
         
-    query += " GROUP BY ob.period ORDER BY ob.period ASC"
+    query += f" GROUP BY {period_expr} ORDER BY period ASC"
     
     conn = get_connection()
     try:

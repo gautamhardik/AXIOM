@@ -1,11 +1,12 @@
 import sqlite3
 import json
 import os
-from datetime import datetime
+from datetime import datetime, timezone
+from backend.core.config import settings
 
 class DashboardStore:
-    def __init__(self):
-        self.db_path = os.path.join(os.path.dirname(__file__), '..', '..', 'data', 'dashboard.db')
+    def __init__(self, db_path: str = None):
+        self.db_path = db_path or settings.DASHBOARD_DB_PATH
         os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
         self._init_db()
         
@@ -35,11 +36,27 @@ class DashboardStore:
         
     def save_chart(self, title: str, query: str, chart_spec: dict, raw_data: list, insight: str):
         conn = self._get_connection()
-        conn.execute('''
+        # Deduplication check: Do not re-pin if an identical query or title is already pinned
+        cursor = conn.cursor()
+        cursor.execute("SELECT id FROM pinned_charts WHERE query = ? OR title = ?", (query.strip(), title.strip()))
+        existing = cursor.fetchone()
+        if existing:
+            conn.close()
+            return existing[0]
+
+        cursor.execute('''
             INSERT INTO pinned_charts (title, query, chart_spec, raw_data, insight, created_at)
             VALUES (?, ?, ?, ?, ?, ?)
         ''', (title, query, json.dumps(chart_spec) if chart_spec else None, 
-              json.dumps(raw_data) if raw_data else None, insight, datetime.utcnow()))
+              json.dumps(raw_data) if raw_data else None, insight, datetime.now(timezone.utc).isoformat()))
+        inserted_id = cursor.lastrowid
+        conn.commit()
+        conn.close()
+        return inserted_id
+
+    def clear_all_charts(self):
+        conn = self._get_connection()
+        conn.execute("DELETE FROM pinned_charts")
         conn.commit()
         conn.close()
         

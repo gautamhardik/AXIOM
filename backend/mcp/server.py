@@ -1,6 +1,6 @@
 import logging
 from mcp.server.mcpserver import MCPServer
-from backend.mcp.tools import orders, products, sellers, reviews, payments, delivery
+from backend.mcp.tools import orders, products, sellers, reviews, payments, delivery, metadata
 from backend.core.validator import QueryPlanValidator
 from backend.models.query_plan import QueryPlan
 import json
@@ -81,6 +81,11 @@ def get_delivery_performance(group_by: str = "state", state: str = None, sort_by
     args = {"group_by": group_by, "sort_by": sort_by, "sort_order": sort_order}
     if state: args["state"] = state
     return execute_with_validation("get_delivery_performance", args, delivery.execute)
+
+@app.tool()
+def get_dataset_metadata() -> str:
+    """Get dynamic database metadata: min/max dates, available years, total orders, sellers, categories, and currency."""
+    return execute_with_validation("get_dataset_metadata", {}, metadata.execute)
 
 if __name__ == "__main__":
     app.run(transport="stdio")

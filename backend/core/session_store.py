@@ -4,6 +4,8 @@ import os
 import re
 from datetime import datetime, timezone
 from backend.agents.parameter_resolver import ParameterResolver
+from backend.models.analytical_state import AnalyticalState
+from backend.agents.state_machine import AnalyticalStateMachine
 
 class SessionStore:
     def __init__(self, db_path: str = None):
@@ -14,8 +16,15 @@ class SessionStore:
         os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
         self._init_db()
 
+    def _get_connection(self):
+        conn = sqlite3.connect(self.db_path, timeout=5.0)
+        conn.execute("PRAGMA journal_mode = WAL;")
+        conn.execute("PRAGMA synchronous = NORMAL;")
+        conn.execute("PRAGMA busy_timeout = 5000;")
+        return conn
+
     def _init_db(self):
-        conn = sqlite3.connect(self.db_path)
+        conn = self._get_connection()
         conn.execute('''
             CREATE TABLE IF NOT EXISTS conversation_sessions (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -38,13 +47,21 @@ class SessionStore:
     def record_turn(self, session_id: str, query: str, plan: dict, insight: str = None, analytical_state: dict = None):
         if not session_id:
             return
-        conn = sqlite3.connect(self.db_path)
+        conn = self._get_connection()
         cur = conn.cursor()
         cur.execute('SELECT COUNT(*) FROM conversation_sessions WHERE session_id = ?', (session_id,))
         turn_index = cur.fetchone()[0] + 1
         
         plan_json = json.dumps(plan) if plan else None
-        state_json = json.dumps(analytical_state) if analytical_state else None
+        
+        # Serialize AnalyticalState model if provided
+        if analytical_state and isinstance(analytical_state, AnalyticalState):
+            state_json = analytical_state.model_dump_json()
+        elif analytical_state and isinstance(analytical_state, dict):
+            state_json = json.dumps(analytical_state)
+        else:
+            state_json = None
+            
         now_iso = datetime.now(timezone.utc).isoformat()
         cur.execute('''
             INSERT INTO conversation_sessions (session_id, turn_index, query, plan, insight, created_at, analytical_state)
@@ -53,10 +70,23 @@ class SessionStore:
         conn.commit()
         conn.close()
 
+    def update_latest_insight(self, session_id: str, insight: str):
+        if not session_id or not insight:
+            return
+        conn = self._get_connection()
+        cur = conn.cursor()
+        cur.execute('''
+            UPDATE conversation_sessions
+            SET insight = ?
+            WHERE id = (SELECT id FROM conversation_sessions WHERE session_id = ? ORDER BY turn_index DESC LIMIT 1)
+        ''', (insight, session_id))
+        conn.commit()
+        conn.close()
+
     def get_history(self, session_id: str, limit: int = 5) -> list[dict]:
         if not session_id:
             return []
-        conn = sqlite3.connect(self.db_path)
+        conn = self._get_connection()
         conn.row_factory = sqlite3.Row
         cur = conn.cursor()
         cur.execute('''
@@ -81,7 +111,7 @@ class SessionStore:
     def get_latest_turn(self, session_id: str) -> dict | None:
         if not session_id:
             return None
-        conn = sqlite3.connect(self.db_path)
+        conn = self._get_connection()
         conn.row_factory = sqlite3.Row
         cur = conn.cursor()
         cur.execute('''
@@ -95,11 +125,20 @@ class SessionStore:
         conn.close()
         if not row:
             return None
+            
+        parsed_state = None
+        if row['analytical_state']:
+            try:
+                parsed_state = AnalyticalState.model_validate_json(row['analytical_state'])
+            except Exception:
+                # Fallback for old dictionary format
+                parsed_state = AnalyticalState(**json.loads(row['analytical_state']))
+                
         return {
             "query": row['query'],
             "plan": json.loads(row['plan']) if row['plan'] else None,
             "insight": row['insight'],
-            "analytical_state": json.loads(row['analytical_state']) if row['analytical_state'] else {}
+            "analytical_state": parsed_state
         }
 
     def get_analytical_state(self, session_id: str) -> dict:
@@ -112,7 +151,7 @@ class SessionStore:
     def clear_session(self, session_id: str):
         if not session_id:
             return
-        conn = sqlite3.connect(self.db_path)
+        conn = self._get_connection()
         conn.execute('DELETE FROM conversation_sessions WHERE session_id = ?', (session_id,))
         conn.commit()
         conn.close()
@@ -120,7 +159,7 @@ class SessionStore:
     def resolve_follow_up(self, session_id: str, current_query: str) -> dict:
         """
         Detects if current_query is a conversational follow-up and merges
-        inherited constraints from previous turn.
+        inherited constraints from previous turn using the AnalyticalStateMachine.
         """
         if not session_id:
             return {}
@@ -129,85 +168,59 @@ class SessionStore:
         if not latest or not latest.get("plan"):
             return {}
 
-        q_lower = current_query.lower().strip()
         prev_plan = latest["plan"]
         prev_tool = prev_plan.get("tool_name")
         prev_args = prev_plan.get("arguments", {}).copy()
+        current_state = latest.get("analytical_state") or AnalyticalState()
 
-        # Follow-up indicators
-        is_follow_up = False
-        follow_up_triggers = [
-            r"^(now|what about|only|filter|just|show me|switch to|and)\b",
-            r"\b(instead|as well|too)\b",
-            r"^in [a-z]{2}$",
-            r"^top \d+$",
-            r"^reverse\b"
-        ]
-        
-        has_trigger = any(re.search(p, q_lower) for p in follow_up_triggers)
-        
-        # Primary entity keywords
-        has_primary_entity = any(w in q_lower for w in [
-            "revenue", "orders", "seller", "product", "category", "categories",
-            "payment", "delivery", "review", "rating", "delay"
-        ])
+        # Execute state machine transition
+        next_state, is_follow_up = AnalyticalStateMachine.transition_state(current_state, current_query, prev_args)
 
-        # If it has a follow-up trigger, or lacks a primary entity but specifies a filter/order/limit
-        state_match = ParameterResolver.extract_state(current_query)
-        from_d, to_d, date_asm = ParameterResolver.resolve_dates(current_query)
-        has_date_spec = (from_d is not None)
+        # Legacy direct limit / sort overriding that the state machine handles abstractly, 
+        # but for explicit tool generation we apply directly to args:
+        q_lower = current_query.lower().strip()
         limit_match = re.search(r"\b(?:top|first|limit)\s+(\d+)\b", q_lower)
+        if limit_match:
+            prev_args["limit"] = min(max(int(limit_match.group(1)), 1), 100)
+            
+        if "reverse" in q_lower or "ascending" in q_lower:
+            prev_args["sort_order"] = "asc"
+        elif "descending" in q_lower or "highest" in q_lower or "best" in q_lower:
+            prev_args["sort_order"] = "desc"
 
-        if has_trigger or (not has_primary_entity and (state_match or has_date_spec or limit_match or "reverse" in q_lower or "ratings" in q_lower)):
-            is_follow_up = True
+        if "rating" in q_lower or "score" in q_lower:
+            if prev_tool == "get_product_category_performance" or prev_tool == "get_seller_performance":
+                prev_args["sort_by"] = "rating"
+        if "volume" in q_lower or "orders" in q_lower:
+            if prev_tool == "get_product_category_performance":
+                prev_args["sort_by"] = "volume"
+            elif prev_tool == "get_order_trends":
+                prev_args["metric"] = "orders"
+        if "revenue" in q_lower and prev_tool == "get_order_trends":
+            prev_args["metric"] = "revenue"
 
         if not is_follow_up:
             return {}
 
-        # Merge new parameters into previous arguments
-        merged_args = prev_args.copy()
-        merged_tool = prev_tool
+        # Merge new semantic state bounds into inherited args
+        merged_args = AnalyticalStateMachine.build_inherited_args(next_state, prev_args)
 
-        if state_match:
-            merged_args["state"] = state_match
-
-        if has_date_spec:
-            merged_args["from_date"] = from_d
-            merged_args["to_date"] = to_d
-
-        if limit_match:
-            merged_args["limit"] = min(max(int(limit_match.group(1)), 1), 100)
-
-        if "reverse" in q_lower or "ascending" in q_lower:
-            merged_args["sort_order"] = "asc"
-        elif "descending" in q_lower or "highest" in q_lower or "best" in q_lower:
-            merged_args["sort_order"] = "desc"
-
-        if "rating" in q_lower or "score" in q_lower:
-            if merged_tool == "get_product_category_performance":
-                merged_args["sort_by"] = "rating"
-            elif merged_tool == "get_seller_performance":
-                merged_args["sort_by"] = "rating"
-
-        if "volume" in q_lower or "orders" in q_lower:
-            if merged_tool == "get_product_category_performance":
-                merged_args["sort_by"] = "volume"
-            elif merged_tool == "get_order_trends":
-                merged_args["metric"] = "orders"
-
-        if "revenue" in q_lower and merged_tool == "get_order_trends":
-            merged_args["metric"] = "revenue"
-
-        # Check for category filter follow-up (e.g. "Only electronics")
-        if "electronics" in q_lower and merged_tool == "get_product_category_performance":
-            merged_args["categories"] = ParameterResolver.resolve_category("electronics")
+        # If explicit removal was performed, ensure removed keys are stripped from merged_args
+        if next_state.spatial_bounds.state is None and any(w in q_lower for w in ["clear state", "remove state", "without state", "all states", "nationwide", "drop state", "clear all", "reset all", "remove all"]):
+            merged_args.pop("state", None)
+        if next_state.temporal_bounds.from_date is None and any(w in q_lower for w in ["clear date", "remove date", "without date", "all dates", "all time", "drop date", "clear all", "reset all", "remove all"]):
+            merged_args.pop("from_date", None)
+            merged_args.pop("to_date", None)
+        if not next_state.active_entities.categories and any(w in q_lower for w in ["clear category", "remove category", "all categories", "without category", "clear all", "reset all", "remove all"]):
+            merged_args.pop("categories", None)
 
         return {
             "is_follow_up": True,
-            "inherited_tool": merged_tool,
+            "inherited_tool": prev_tool,
             "inherited_args": merged_args,
             "previous_query": latest["query"],
-            "previous_insight": latest["insight"]
+            "previous_insight": latest["insight"],
+            "new_state": next_state
         }
 
 session_store = SessionStore()

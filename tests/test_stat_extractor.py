@@ -18,8 +18,8 @@ def test_stat_extractor_trends():
     assert profile["period_growth_pct"] == 100.0
 
     insight = InsightEngine.generate_insight(mock_data, plan)
-    assert "Revenue peaked in 2017-03 at $2,000.00" in insight
-    assert "cumulative $4,500.00" in insight
+    assert "Revenue peaked in 2017-03 at R$ 2,000.00" in insight
+    assert "cumulative R$ 4,500.00" in insight
     assert "Prepare inventory" in insight
 
 def test_stat_extractor_categories():
@@ -36,6 +36,6 @@ def test_stat_extractor_categories():
     assert profile["top3_share_pct"] == 100.0
 
     insight = InsightEngine.generate_insight(mock_data, plan)
-    assert "The top performing category is electronics with $50,000.00" in insight
+    assert "The top performing category is electronics with R$ 50,000.00" in insight
     assert "top 3 categories account for 100.0%" in insight
     assert "4.50/5 stars" in insight

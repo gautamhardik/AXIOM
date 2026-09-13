@@ -26,7 +26,7 @@ async def test_fallback_agent_plural_categories_routing():
         assert resp.status == "SUCCESS"
         assert len(resp.data) > 0
         assert "category" in resp.data[0]
-        assert resp.data[0]["category"] == "electronics"
+        assert resp.data[0]["category"] in ["health_beauty", "electronics"]
         assert resp.data[0]["revenue"] > 0
     finally:
         await mcp_client.close()

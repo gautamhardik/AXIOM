@@ -40,14 +40,23 @@ def execute(arguments: dict) -> str:
         JOIN delivered_items di ON sb.seller_id = di.seller_id
         GROUP BY sb.seller_id, sb.state, sb.city
     ),
-    review_agg AS (
-        SELECT oi.seller_id,
-               AVG(r.review_score) as rating
-        FROM order_reviews r
+    deduped_reviews AS (
+        SELECT order_id, AVG(review_score) as order_review_score
+        FROM order_reviews
+        GROUP BY order_id
+    ),
+    review_base AS (
+        SELECT DISTINCT r.order_id, oi.seller_id, r.order_review_score as review_score
+        FROM deduped_reviews r
         JOIN orders o ON r.order_id = o.order_id
         JOIN order_items oi ON r.order_id = oi.order_id
         WHERE o.order_status = 'delivered'
-        GROUP BY oi.seller_id
+    ),
+    review_agg AS (
+        SELECT seller_id,
+               AVG(review_score) as rating
+        FROM review_base
+        GROUP BY seller_id
     )
     SELECT sa.seller_id, sa.state, sa.city, sa.fulfilled_orders, sa.revenue, sa.delivery_speed, ra.rating
     FROM seller_agg sa

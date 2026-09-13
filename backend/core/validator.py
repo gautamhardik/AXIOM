@@ -7,7 +7,9 @@ class QueryPlanValidator:
         "get_seller_performance",
         "get_customer_review_analysis",
         "get_payment_breakdown",
-        "get_delivery_performance"
+        "get_delivery_performance",
+        "compute_statistical_analysis",
+        "get_dataset_metadata"
     }
 
     VALID_STATES = {

@@ -24,6 +24,11 @@ def execute(arguments: dict) -> str:
     else:
         group_expr = "'overall'"
 
+    # Conditionally include joins only when relevant dimensions are needed
+    needs_customer = (group_by == "state" or bool(state))
+    needs_items = (group_by in ("seller", "category") or bool(categories) or bool(seller_ids))
+    needs_products = (group_by == "category" or bool(categories))
+
     query = f"""
     WITH base_reviews AS (
         SELECT DISTINCT
@@ -32,12 +37,15 @@ def execute(arguments: dict) -> str:
                {group_expr} as grouping
         FROM order_reviews r
         JOIN orders o ON r.order_id = o.order_id
-        JOIN customers c ON o.customer_id = c.customer_id
-        LEFT JOIN order_items oi ON o.order_id = oi.order_id
-        LEFT JOIN products p ON oi.product_id = p.product_id
-        LEFT JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name
-        WHERE 1=1
     """
+    if needs_customer:
+        query += " JOIN customers c ON o.customer_id = c.customer_id\n"
+    if needs_items:
+        query += " LEFT JOIN order_items oi ON o.order_id = oi.order_id\n"
+    if needs_products:
+        query += """ LEFT JOIN products p ON oi.product_id = p.product_id
+                     LEFT JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name\n"""
+    query += " WHERE 1=1\n"
     
     params = []
     

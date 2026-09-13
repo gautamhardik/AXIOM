@@ -74,6 +74,7 @@ class ResultComposer:
         map2 = {str(r.get(k2, "")): r for r in data2 if r.get(k2) is not None}
 
         # Safe in-memory outer join: Enrich data1 rows with secondary metrics
+        total_pool_rev = sum(float(r.get("revenue", 0.0) or 0.0) for r in data1)
         merged = []
         for row in data1:
             key_val = str(row.get(k1, ""))
@@ -84,6 +85,13 @@ class ResultComposer:
                         row[attr] = val
                     elif attr == "average_score" and "average_score" not in row:
                         row["average_score"] = val
+            
+            # Compute compound derived business metrics safely
+            if "revenue" in row and "orders" in row and row.get("orders"):
+                row["avg_order_value"] = round(float(row["revenue"]) / max(float(row["orders"]), 1.0), 2)
+            if "revenue" in row and total_pool_rev > 0:
+                row["revenue_share_pct"] = round((float(row["revenue"]) / total_pool_rev) * 100.0, 2)
+            
             merged.append(row)
 
         responses[0].data = merged

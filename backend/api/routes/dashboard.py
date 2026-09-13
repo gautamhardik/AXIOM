@@ -17,10 +17,19 @@ class SaveChartRequest(BaseModel):
 @router.post("/charts")
 def save_chart(request: SaveChartRequest):
     try:
-        store.save_chart(request.title, request.query, request.chart_spec, request.raw_data, request.insight)
-        return {"status": "SUCCESS"}
+        chart_id = store.save_chart(request.title, request.query, request.chart_spec, request.raw_data, request.insight)
+        return {"status": "SUCCESS", "id": chart_id}
     except Exception as e:
         logger.error(f"Error saving chart: {e}")
+        return {"status": "ERROR", "message": str(e)}
+
+@router.delete("/charts")
+def delete_all_charts():
+    try:
+        store.clear_all_charts()
+        return {"status": "SUCCESS", "message": "All pinned charts cleared."}
+    except Exception as e:
+        logger.error(f"Error clearing charts: {e}")
         return {"status": "ERROR", "message": str(e)}
 
 @router.get("/charts")

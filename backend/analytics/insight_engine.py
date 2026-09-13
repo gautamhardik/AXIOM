@@ -24,28 +24,40 @@ class InsightEngine:
                     st = args.get("state")
                     rev = data[0].get("revenue", 0)
                     ord_cnt = data[0].get("orders", 0)
-                    takeaway = f"Delivered revenue in {st} reached ${rev:,.2f} across {ord_cnt} orders (reflecting customer dimension sample)."
-                    driver = f"Average order value in {st} was ${rev/max(ord_cnt, 1):,.2f}."
-                    recom = f"Target marketing campaigns in {st} to boost regional order density."
-                    return f"{takeaway} {driver} {recom}"
+                    takeaway = f"**1. Executive Finding**\nDelivered revenue in **{st}** reached **R$ {rev:,.2f}** across **{ord_cnt:,}** orders."
+                    driver = f"**2. Diagnostic Drivers**\nAverage order value in {st} was R$ {rev/max(ord_cnt, 1):,.2f}."
+                    recom = f"**3. Strategic Recommendation**\nTarget marketing campaigns in {st} to boost regional order density."
+                    return f"{takeaway}\n\n{driver}\n\n{recom}"
                 elif metric in ["revenue", "both"] and "revenue" in data[0]:
                     peak = profile.get("peak_period", data[0].get("period"))
                     peak_val = profile.get("peak_value", data[0].get("revenue", 0))
                     total = profile.get("total", sum(r.get("revenue", 0) for r in data))
                     growth = profile.get("period_growth_pct")
                     
-                    takeaway = f"Revenue peaked in {peak} at ${peak_val:,.2f}, contributing to a cumulative ${total:,.2f}."
-                    driver = f"Trajectory showed a {growth}% change across the observed window." if growth is not None else "Revenue distribution remained stable across active months."
-                    recom = f"Prepare inventory and logistics capacity in advance of recurring {peak} peak cycles."
-                    return f"{takeaway} {driver} {recom}"
+                    takeaway = f"**1. Executive Finding**\nRevenue peaked in {peak} at R$ {peak_val:,.2f}, contributing to a cumulative R$ {total:,.2f}."
+                    
+                    # Proactive Shapley Volume/Price Decomposition across inflection periods
+                    driver = None
+                    if len(data) >= 2 and "orders" in data[0] and "revenue" in data[0]:
+                        from backend.analytics.root_cause_analyzer import RootCauseAnalyzer
+                        base_p = data[0]
+                        peak_p = next((r for r in data if r.get("period") == peak), data[-1])
+                        decomp = RootCauseAnalyzer.decompose_periods(base_p, peak_p)
+                        driver = f"**2. Diagnostic Drivers**\n{decomp.get('summary')}"
+                    
+                    if not driver:
+                        driver = f"**2. Diagnostic Drivers**\nTrajectory showed a {growth}% change across the observed window." if growth is not None else "**2. Diagnostic Drivers**\nRevenue distribution remained stable across active months."
+                    
+                    recom = f"**3. Strategic Recommendation**\nPrepare inventory and logistics capacity in advance of recurring {peak} peak cycles."
+                    return f"{takeaway}\n\n{driver}\n\n{recom}"
                 elif metric == "orders" and "orders" in data[0]:
                     peak = profile.get("peak_period", data[0].get("period"))
                     peak_val = profile.get("peak_value", data[0].get("orders", 0))
                     total = profile.get("total", sum(r.get("orders", 0) for r in data))
-                    takeaway = f"Order volume peaked in {peak} with {peak_val:,} orders (total {total:,} orders)."
-                    driver = f"Monthly average fulfillment was {int(profile.get('mean', peak_val)):,} orders."
-                    recom = "Optimize warehouse fulfillment staffing to match peak order velocity."
-                    return f"{takeaway} {driver} {recom}"
+                    takeaway = f"**1. Executive Finding**\nOrder volume peaked in {peak} with {peak_val:,} orders (total {total:,} orders)."
+                    driver = f"**2. Diagnostic Drivers**\nMonthly average fulfillment was {int(profile.get('mean', peak_val)):,} orders across the network."
+                    recom = "**3. Strategic Recommendation**\nOptimize warehouse fulfillment staffing to match peak order velocity."
+                    return f"{takeaway}\n\n{driver}\n\n{recom}"
 
             # 2. Category Performance
             if tool_name == "get_product_category_performance":
@@ -54,13 +66,13 @@ class InsightEngine:
                 share = profile.get("top3_share_pct")
                 rating = profile.get("top_entity_rating")
                 
-                takeaway = f"The top performing category is {top_cat} with ${top_val:,.2f} in revenue."
-                driver = f"The top 3 categories account for {share}% of category sales." if share else "Sales are concentrated in leading product segments."
+                takeaway = f"**1. Executive Finding**\nThe top performing category is {top_cat} with R$ {top_val:,.2f} in revenue."
+                driver = f"**2. Diagnostic Drivers**\nThe top 3 categories account for {share}% of category sales." if share else "**2. Diagnostic Drivers**\nSales are concentrated in leading product segments."
                 if rating:
-                    recom = f"Maintain product quality standards as {top_cat} averages {rating:.2f}/5 stars."
+                    recom = f"**3. Strategic Recommendation**\nMaintain product quality standards as {top_cat} averages {rating:.2f}/5 stars."
                 else:
-                    recom = f"Prioritize supplier relationships in {top_cat} to protect margin."
-                return f"{takeaway} {driver} {recom}"
+                    recom = f"**3. Strategic Recommendation**\nPrioritize supplier relationships in {top_cat} to protect margin."
+                return f"{takeaway}\n\n{driver}\n\n{recom}"
 
             # 3. Seller Performance
             if tool_name == "get_seller_performance":
@@ -74,21 +86,21 @@ class InsightEngine:
                 sort_col = args.get("sort_by", "revenue")
 
                 if sort_col == "delivery_speed" and s_speed:
-                    takeaway = f"Merchant {s_label} achieved the fastest delivery with an average transit of {s_speed:.1f} days across {s_orders} orders."
-                    driver = f"Customer review satisfaction averaged {s_rating:.2f}/5 stars, generating ${s_rev:,.2f} in revenue." if s_rating else f"Fulfillment generated ${s_rev:,.2f} in delivered revenue."
-                    recom = "Benchmark top fulfillment workflows to replicate swift transit times across other regional hubs."
+                    takeaway = f"**1. Executive Finding**\nMerchant **{s_label}** achieved the fastest delivery with an average transit of **{s_speed:.1f} days** across {s_orders} orders."
+                    driver = f"**2. Diagnostic Drivers**\nCustomer review satisfaction averaged {s_rating:.2f}/5 stars, generating R$ {s_rev:,.2f} in revenue." if s_rating else f"**2. Diagnostic Drivers**\nFulfillment generated R$ {s_rev:,.2f} in delivered revenue."
+                    recom = "**3. Strategic Recommendation**\nBenchmark top fulfillment workflows to replicate swift transit times across other regional hubs."
                 elif sort_col == "rating" and s_rating:
-                    takeaway = f"Merchant {s_label} achieved top customer rating of {s_rating:.2f}/5 stars across {s_orders} orders."
-                    driver = f"Average delivery speed was {s_speed:.1f} days with total delivered volume of ${s_rev:,.2f}." if s_speed else f"Total delivered sales reached ${s_rev:,.2f}."
-                    recom = "Reward top-rated merchants with preferred search placement to enhance customer trust."
+                    takeaway = f"**1. Executive Finding**\nMerchant **{s_label}** achieved top customer rating of **{s_rating:.2f}/5 stars** across {s_orders} orders."
+                    driver = f"**2. Diagnostic Drivers**\nAverage delivery speed was {s_speed:.1f} days with total delivered volume of R$ {s_rev:,.2f}." if s_speed else f"**2. Diagnostic Drivers**\nTotal delivered sales reached R$ {s_rev:,.2f}."
+                    recom = "**3. Strategic Recommendation**\nReward top-rated merchants with preferred search placement to enhance customer trust."
                 else:
-                    takeaway = f"Top seller {s_label} generated ${s_rev:,.2f} across {s_orders} fulfilled orders (within the sampled seller population)."
+                    takeaway = f"**1. Executive Finding**\nTop seller **{s_label}** generated **R$ {s_rev:,.2f}** across {s_orders} fulfilled orders."
                     driver_parts = []
                     if s_rating: driver_parts.append(f"customer satisfaction rating of {s_rating:.2f}/5")
                     if s_speed: driver_parts.append(f"average delivery speed of {s_speed:.1f} days")
-                    driver = f"Performance is backed by a {', '.join(driver_parts)}." if driver_parts else "Seller leads in volume fulfillment."
-                    recom = "Establish SLA tiers to reward high-volume, reliable merchants."
-                return f"{takeaway} {driver} {recom}"
+                    driver = f"**2. Diagnostic Drivers**\nPerformance is backed by a {', '.join(driver_parts)}." if driver_parts else "**2. Diagnostic Drivers**\nSeller leads in reliable volume fulfillment."
+                    recom = "**3. Strategic Recommendation**\nEstablish SLA tiers to reward high-volume, reliable merchants."
+                return f"{takeaway}\n\n{driver}\n\n{recom}"
 
             # 4. Payment Breakdown
             if tool_name == "get_payment_breakdown":
@@ -98,10 +110,10 @@ class InsightEngine:
                 sec_meth = profile.get("secondary_method")
                 sec_share = profile.get("secondary_share")
                 
-                takeaway = f"{pmeth} accounts for {pshare:.1f}% of total payment value ({ptxns} transactions in sampled payments)."
-                driver = f"Secondary preferred method is {sec_meth} at {sec_share:.1f}% share." if sec_meth else "Payment preferences remain highly consolidated."
-                recom = f"Ensure payment gateway agreements prioritize processing fees for {pmeth} transactions."
-                return f"{takeaway} {driver} {recom}"
+                takeaway = f"**1. Executive Finding**\n**{pmeth}** is the dominant payment tender, accounting for **{pshare:.1f}%** of total payment value ({ptxns:,} transactions)."
+                driver = f"**2. Diagnostic Drivers**\nSecondary preferred method is {sec_meth} at {sec_share:.1f}% share." if sec_meth else "**2. Diagnostic Drivers**\nPayment preferences remain highly consolidated."
+                recom = f"**3. Strategic Recommendation**\nEnsure payment gateway agreements optimize processing fees for {pmeth} transactions."
+                return f"{takeaway}\n\n{driver}\n\n{recom}"
 
             # 5. Delivery Performance
             if tool_name == "get_delivery_performance":
@@ -111,19 +123,34 @@ class InsightEngine:
                 worst_st = profile.get("worst_state")
                 worst_rt = profile.get("worst_rate")
                 
-                takeaway = f"{best_st} has an on-time delivery rate of {best_rt:.1f}%."
-                driver = f"Regional disparity observed: {worst_st} trails at {worst_rt:.1f}% on-time." if (worst_st and worst_st != best_st) else "Delivery timeliness is consistent across states."
-                recom = f"Audit freight carriers operating in lower-performing routes like {worst_st or 'remote zones'}."
-                return f"{takeaway} {driver} {recom}"
+                takeaway = f"**1. Executive Finding**\n**{best_st}** leads operational fulfillment with an on-time delivery rate of **{best_rt:.1f}%**."
+                driver = f"**2. Diagnostic Drivers**\nRegional disparity observed: {worst_st} trails at {worst_rt:.1f}% on-time fulfillment." if (worst_st and worst_st != best_st) else "**2. Diagnostic Drivers**\nDelivery timeliness is consistent across states."
+                recom = f"**3. Strategic Recommendation**\nAudit freight carriers operating in lower-performing routes like {worst_st or 'remote zones'}."
+                return f"{takeaway}\n\n{driver}\n\n{recom}"
 
             # 6. Reviews Analysis
             if tool_name == "get_customer_review_analysis":
                 top_row = data[0]
                 avg_score = top_row.get("avg_score") or top_row.get("average_score", 5.0)
-                takeaway = f"Average customer review score is {avg_score:.2f} out of 5 stars."
-                driver = "Customer sentiment indicates strong post-delivery satisfaction."
-                recom = "Analyze lower-scoring reviews to address specific shipping or packaging defects."
-                return f"{takeaway} {driver} {recom}"
+                takeaway = f"**1. Executive Finding**\nAverage customer review score across delivered orders is **{avg_score:.2f} out of 5 stars**."
+                driver = "**2. Diagnostic Drivers**\nCustomer sentiment indicates strong post-delivery satisfaction and product quality alignment."
+                recom = "**3. Strategic Recommendation**\nAnalyze lower-scoring reviews to address specific shipping delays or packaging defects."
+                return f"{takeaway}\n\n{driver}\n\n{recom}"
+
+            # 7. Dynamic Dataset Metadata Inspection
+            if tool_name == "get_dataset_metadata":
+                m = data[0]
+                earliest_d = m.get("earliest_order_date", "").split(" ")[0]
+                latest_d = m.get("latest_order_date", "").split(" ")[0]
+                latest_yr = m.get("latest_year", "2018")
+                years_str = ", ".join(m.get("available_years", ["2016", "2017", "2018"]))
+                tot_orders = m.get("total_delivered_orders", 99441)
+                cats = m.get("product_categories_count", 73)
+                curr = m.get("currency_symbol", "R$")
+                takeaway = f"**1. Executive Finding**\nThe latest year available in the database is **{latest_yr}** (spanning from **{earliest_d}** to **{latest_d}**)."
+                driver = f"**2. Diagnostic Drivers**\nThe database records **{tot_orders:,}** delivered orders across years **{years_str}**, spanning **{cats}** product categories in **{curr}**."
+                recom = f"**3. Strategic Recommendation**\nFilter queries within the active **{years_str}** horizon for historical trajectory analysis."
+                return f"{takeaway}\n\n{driver}\n\n{recom}"
 
         except Exception:
             pass

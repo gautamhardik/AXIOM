@@ -37,6 +37,52 @@ class SecurityHeadersMiddleware:
 
         return await self.app(scope, receive, send_with_security_headers)
 
+import time
+from collections import defaultdict
+
+class RateLimitingMiddleware:
+    """
+    In-memory sliding window rate limiter to protect backend AI endpoints from burst spam.
+    Allows 60 requests/minute per client IP on /api/ endpoints.
+    """
+    def __init__(self, app, max_requests: int = 60, window_seconds: int = 60):
+        self.app = app
+        self.max_requests = max_requests
+        self.window_seconds = window_seconds
+        self.history = defaultdict(list)
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http" and scope.get("path", "").startswith("/api/"):
+            client_ip = (scope.get("client") or ("unknown", 0))[0]
+            now = time.time()
+            window_start = now - self.window_seconds
+            
+            # Filter timestamps
+            self.history[client_ip] = [t for t in self.history[client_ip] if t > window_start]
+            if len(self.history[client_ip]) >= self.max_requests:
+                async def send_429(message):
+                    pass
+                response_headers = [
+                    (b"content-type", b"application/json"),
+                    (b"retry-after", b"60")
+                ]
+                await send({
+                    "type": "http.response.start",
+                    "status": 429,
+                    "headers": response_headers
+                })
+                await send({
+                    "type": "http.response.body",
+                    "body": b'{"status": "ERROR", "message": "Too many requests. Rate limit: 60 requests/minute."}',
+                    "more_body": False
+                })
+                return
+
+            self.history[client_ip].append(now)
+
+        return await self.app(scope, receive, send)
+
+app.add_middleware(RateLimitingMiddleware)
 app.add_middleware(SecurityHeadersMiddleware)
 
 app.include_router(chat.router, prefix="/api/chat", tags=["chat"])

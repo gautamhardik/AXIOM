@@ -14,14 +14,17 @@ def create_schema(conn):
     conn.commit()
 
 def load_csv_to_table(conn, csv_filename, table_name):
-    csv_path = os.path.join(settings.DATA_DIR, csv_filename)
+    # Check data/raw first, then data/
+    raw_path = os.path.join(settings.DATA_DIR, "raw", csv_filename)
+    csv_path = raw_path if os.path.exists(raw_path) else os.path.join(settings.DATA_DIR, csv_filename)
+    
     if not os.path.exists(csv_path):
         logger.error(f"File {csv_filename} not found at {csv_path}")
         return 0
 
-    with open(csv_path, 'r', encoding='utf-8') as f:
+    with open(csv_path, 'r', encoding='utf-8-sig') as f:
         reader = csv.reader(f)
-        headers = next(reader)
+        headers = [h.strip() for h in next(reader)]
         placeholders = ",".join(["?"] * len(headers))
         
         insert_sql = f"INSERT OR IGNORE INTO {table_name} ({','.join(headers)}) VALUES ({placeholders})"
@@ -59,11 +62,18 @@ def verify_row_counts(conn):
             raise ValueError(f"Row count assertion failed for {table}. Expected {expected}±10, got {actual}")
         logger.info(f"Verified {table}: {actual} rows")
 
-def load_all():
+def load_all(force: bool = False):
     marker_path = os.path.join(settings.DATA_DIR, "BOOTSTRAP_COMPLETE")
-    if os.path.exists(marker_path):
+    if os.path.exists(marker_path) and not force:
         logger.info("Dataset already bootstrapped.")
         return
+
+    if force and os.path.exists(settings.DB_PATH):
+        try:
+            os.remove(settings.DB_PATH)
+            logger.info(f"Removed existing database at {settings.DB_PATH}")
+        except Exception as e:
+            logger.warning(f"Could not remove db file: {e}")
 
     conn = get_connection()
     logger.info("Creating schema...")
@@ -99,4 +109,6 @@ def load_all():
     logger.info("Bootstrap complete.")
 
 if __name__ == "__main__":
-    load_all()
+    import sys
+    force_load = "--force" in sys.argv or "-f" in sys.argv
+    load_all(force=force_load)
