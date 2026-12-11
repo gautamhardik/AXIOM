@@ -198,3 +198,24 @@ def test_region_grouping_and_status_by_month():
     assert rows[0]["region"] == "Southeast" and rows[0]["revenue"] == E["revenue"]
     months = {r["period"]: r for r in one("get_order_status", group_by="month")}
     assert months["2017-02"]["canceled"] == 1 and months["2017-02"]["orders"] == 2
+
+
+def test_query_results_are_cached_per_database_file():
+    from backend.tools import common
+
+    common.clear_result_cache()
+    sql = "SELECT COUNT(*) AS n FROM fact_orders"
+    rows, _ = common.run(sql, [])
+    calls = []
+    real = common._run_uncached
+    common._run_uncached = lambda *a: calls.append(a) or real(*a)
+    try:
+        again, _ = common.run(sql, [])
+        assert again == rows and not calls  # served from memory
+        again[0]["n"] = -1  # callers get copies
+        assert common.run(sql, [])[0] == rows
+        common.run(sql + " WHERE 1 = 1", [])
+        assert len(calls) == 1  # different SQL runs for real
+    finally:
+        common._run_uncached = real
+        common.clear_result_cache()

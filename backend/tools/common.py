@@ -13,14 +13,17 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import re
 import sqlite3
 import threading
 import time
+from collections import OrderedDict
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import Any
 
+from backend.core.config import settings
 from backend.db.connection import analytics_connection
 
 VALID_STATES = frozenset("AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO".split())
@@ -202,8 +205,48 @@ QUERY_SLOTS = threading.BoundedSemaphore(4)  # concurrent analytics queries per 
 QUERY_DEADLINE_SECONDS = 15.0
 
 
+# The analytics database is read-only while the app runs, so a query's result never changes.
+# Keep recent results in memory, keyed by database file and its modification time (a rebuilt
+# database never serves stale rows). Bounded in entries and rows per result.
+_RESULTS: OrderedDict[tuple[Any, ...], tuple[list[dict[str, Any]], float]] = OrderedDict()
+_RESULTS_LOCK = threading.Lock()
+RESULT_CACHE_ENTRIES = 256
+RESULT_CACHE_MAX_ROWS = 5000
+
+
+def _result_key(sql: str, params: list[Any]) -> tuple[Any, ...] | None:
+    try:
+        path = settings.db_path
+        return (str(path), os.stat(path).st_mtime_ns, sql, tuple(params))
+    except (OSError, TypeError):
+        return None
+
+
+def clear_result_cache() -> None:
+    with _RESULTS_LOCK:
+        _RESULTS.clear()
+
+
 def run(sql: str, params: list[Any]) -> tuple[list[dict[str, Any]], float]:
-    """Run a read-only query with a concurrency cap and a hard deadline."""
+    """Run a read-only query with a concurrency cap and a hard deadline (results cached, see above)."""
+    key = _result_key(sql, params)
+    if key is not None:
+        with _RESULTS_LOCK:
+            hit = _RESULTS.get(key)
+            if hit is not None:
+                _RESULTS.move_to_end(key)
+        if hit is not None:
+            return [dict(r) for r in hit[0]], hit[1]
+    rows, ms = _run_uncached(sql, params)
+    if key is not None and len(rows) <= RESULT_CACHE_MAX_ROWS:
+        with _RESULTS_LOCK:
+            _RESULTS[key] = ([dict(r) for r in rows], ms)
+            while len(_RESULTS) > RESULT_CACHE_ENTRIES:
+                _RESULTS.popitem(last=False)
+    return rows, ms
+
+
+def _run_uncached(sql: str, params: list[Any]) -> tuple[list[dict[str, Any]], float]:
     if not QUERY_SLOTS.acquire(timeout=30):
         raise ToolError("The server is busy. Please try again in a moment.")
     t0 = time.perf_counter()
@@ -242,6 +285,14 @@ def round_row(row: dict[str, Any], digits: int = 2) -> dict[str, Any]:
 
 
 def tidy_sql(sql: str) -> str:
+    """Even out indentation for display: top-level clauses flush left, nested lines indented by 4."""
     lines = [ln.rstrip() for ln in sql.strip().splitlines() if ln.strip()]
-    indent = min((len(ln) - len(ln.lstrip()) for ln in lines[1:]), default=0)
-    return "\n".join([lines[0].strip()] + [ln[indent:] for ln in lines[1:]])
+    depth = [len(ln) - len(ln.lstrip()) for ln in lines]
+    base = min(depth[1:], default=0)
+    nested = [d for d in depth[1:] if d > base]
+    step = min(nested, default=base) - base
+    out = [lines[0].strip()]
+    for ln, d in zip(lines[1:], depth[1:], strict=True):
+        extra = d - base
+        out.append(" " * (4 + extra - step if extra and step > 8 else extra) + ln.strip())
+    return "\n".join(out)

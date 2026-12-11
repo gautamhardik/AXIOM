@@ -43,19 +43,29 @@ function setTheme(t) {
 /** Run a DOM change as a View Transition when the browser supports it and motion is welcome. */
 function transition(update, cls) {
   if (!document.startViewTransition || prefersReducedMotion() || document.hidden) { update(); return null; }
+  // The browser runs the update on its next frame. If that frame is late (background window, busy
+  // machine), apply the change anyway after a moment; the animation is then simply skipped.
+  let applied = false;
+  const once = () => { if (!applied) { applied = true; update(); } };
+  setTimeout(once, 250);
   if (cls) document.documentElement.classList.add(cls);
-  const vt = document.startViewTransition(update);
-  vt.finished.finally(() => cls && document.documentElement.classList.remove(cls));
+  const vt = document.startViewTransition(once);
+  // A skipped or aborted transition still applies the update; only the animation is lost.
+  vt.ready.catch(() => {});
+  vt.finished.catch(() => {}).finally(() => cls && document.documentElement.classList.remove(cls));
   return vt;
 }
 
 // The new theme spreads out in a circle from the control that switched it.
+let themeTarget = null; // the theme a pending switch is heading to, so quick repeat clicks alternate correctly
 function toggleTheme(origin) {
-  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  const current = themeTarget || document.documentElement.dataset.theme;
+  const next = current === "dark" ? "light" : "dark";
+  themeTarget = next;
   const r = origin?.getBoundingClientRect?.();
   const x = r ? r.left + r.width / 2 : window.innerWidth / 2;
   const y = r ? r.top + r.height / 2 : 0;
-  const vt = transition(() => setTheme(next), "vt-theme");
+  const vt = transition(() => { setTheme(next); if (themeTarget === next) themeTarget = null; }, "vt-theme");
   if (!vt) return;
   const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
   vt.ready.then(() => document.documentElement.animate(
@@ -200,6 +210,7 @@ function newChat() {
   els.title.textContent = "New chat";
   showHero(true);
   renderSidebar();
+  closeSidebar(); // phones: the drawer gets out of the way
   els.input.focus({ preventScroll: true });
 }
 

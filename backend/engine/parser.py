@@ -275,7 +275,8 @@ def _extract_period(t: str) -> tuple[str | None, str | None, str | None, list[st
         y = int(m.group(2) or m.group(4))
         return (f"{y}-01-01", f"{y}-06-30", f"H1 {y}", notes) if half == 1 else (f"{y}-07-01", f"{y}-12-31", f"H2 {y}", notes)
 
-    years = [int(y) for y in re.findall(r"\b(20[12]\d)\b", t)]
+    # any 20xx year counts (so "2030" says the data does not cover it), but not "top 2000"-style counts
+    years = [int(y) for y in re.findall(r"(?<!top )(?<!first )(?<!last )\b(20\d\d)\b", t)]
     if len(years) >= 2 and _has(t, r"\b(from|between)\b.*\b(to|and|through|until)\b"):
         a, b = min(years), max(years)
         return f"{a}-01-01", f"{b}-12-31", f"{a} to {b}", notes
@@ -773,6 +774,8 @@ def parse(text: str, previous: Slots | None = None) -> Parsed:
     unknown = _unknown_entity(raw, t, states, cats)
     if unknown:
         slots.notes.append(unknown)
+    if dimension == "customer_state" and _has(t, r"\b(city|cities|town|towns)\b"):
+        slots.notes.append("City-level rankings aren't available, so this is grouped by customer state.")
     if _has(t, r"\bmedian\b"):
         slots.notes.append("Medians aren't computed; this shows the average (mean).")
     window = re.search(r"\b(?:within|in|inside)\s+(\d{1,3})\s*days?\b", t)

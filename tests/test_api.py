@@ -177,3 +177,10 @@ def test_info_is_cached_and_survives_a_slow_first_query(client, monkeypatch):
     assert first["dataset"]["delivered_orders"] == 5 and "months" in first["trends"]
     monkeypatch.setattr(analytics, "get_dataset_metadata", slow)  # served from memory now
     assert client.get("/api/info").json()["dataset"]["delivered_orders"] == 5
+
+
+def test_out_of_range_year_and_city_questions_say_so(client):
+    d = ask(client, "revenue in 2030", conv="yr")
+    assert d["status"] == "empty" and "2030" in " ".join(d["notes"]) and "—" not in d["answer"]
+    d = ask(client, "Which cities have the most customers?", conv="city")
+    assert any("City-level" in n for n in d["notes"])

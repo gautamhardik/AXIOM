@@ -36,8 +36,17 @@ def _has_comparison_totals(plan: Plan, result: ToolResult) -> bool:
     return bool(result.summary.get("a", {}).get(m) or result.summary.get("b", {}).get(m))
 
 
+def _all_zero_kpi(plan: Plan, result: ToolResult) -> bool:
+    """A single summary row where every number is empty or zero means no orders matched (e.g. a year outside the data)."""
+    if plan.kind != "kpi" or len(result.rows) != 1:
+        return False
+    nums = [v for v in result.rows[0].values() if isinstance(v, (int, float)) and not isinstance(v, bool)]
+    empties = [v for v in result.rows[0].values() if v is None]
+    return all(v == 0 for v in nums) and bool(nums or empties)
+
+
 def present(plan: Plan, result: ToolResult, question: str) -> Presentation:
-    if not result.rows and not _has_comparison_totals(plan, result):
+    if (not result.rows and not _has_comparison_totals(plan, result)) or _all_zero_kpi(plan, result):
         return Presentation(
             answer=_empty_message(plan),
             notes=list(dict.fromkeys(plan.notes + result.notes)),
@@ -268,9 +277,14 @@ def _timeseries(plan: Plan, result: ToolResult, question: str) -> Presentation:
     what = label(lead).lower()
     lines = []
     if is_cyclic:
+        at = "at" if key == "hour" else "on"
+        hi, lo = ("most", "fewest") if u == "count" else ("highest", "lowest")
+        h = "h" if key == "hour" else ""
         lines.append(
-            f"{label(lead)} is highest on **{peak[key]}{'h' if key == 'hour' else ''}** "
-            f"({fmt(peak[lead], u)}) and lowest on **{low[key]}{'h' if key == 'hour' else ''}** ({fmt(low[lead], u)})."
+            f"The {hi} {what} come {at} **{peak[key]}{h}** ({fmt(peak[lead], u)}) "
+            f"and the {lo} {at} **{low[key]}{h}** ({fmt(low[lead], u)})."
+            if u == "count"
+            else f"{label(lead)} is {hi} {at} **{peak[key]}{h}** ({fmt(peak[lead], u)}) and {lo} {at} **{low[key]}{h}** ({fmt(low[lead], u)})."
         )
     elif len(valid) < 2:
         listing = ", ".join(f"{r[key]} {fmt(r[lead], u)}" for r in rows if r.get(lead) is not None)
@@ -440,7 +454,7 @@ def _ranking(plan: Plan, result: ToolResult, question: str) -> Presentation:
     order = result.summary.get("sort_order", "desc")
     lead, runner = rows[0], rows[1] if len(rows) > 1 else None
     tail = rows[-1]
-    word = "highest" if order == "desc" else "lowest"
+    word = ("most" if order == "desc" else "fewest") if u == "count" else ("highest" if order == "desc" else "lowest")
     what = label(m).lower()
     total_groups = result.summary.get("total_groups") or len(rows)
 

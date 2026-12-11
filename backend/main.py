@@ -64,10 +64,31 @@ async def lifespan(app: FastAPI):
             await asyncio.sleep(6 * 3600)
 
     task = asyncio.create_task(housekeeping())
+    warm = asyncio.create_task(asyncio.to_thread(_warm_up)) if settings.WARM_UP and settings.db_path.exists() else None
     try:
         yield
     finally:
         task.cancel()
+        if warm:
+            warm.cancel()
+
+
+def _warm_up() -> None:
+    """Run the start-screen questions once in the background, so the first clicks answer from memory."""
+    from backend.engine import parser
+    from backend.engine.suggestions import STARTERS
+    from backend.tools.registry import run_tool
+
+    t0 = time.perf_counter()
+    try:
+        info()
+        for s in STARTERS:
+            plan = parser.parse(s["query"], None).plan
+            if plan is not None:
+                run_tool(plan.tool, plan.args)
+        logger.info("Warm-up done in %.1f s", time.perf_counter() - t0)
+    except Exception:  # noqa: BLE001 - warm-up is an optimisation only
+        logger.warning("Warm-up skipped", exc_info=True)
 
 
 def _cache_policy(path: str) -> bytes:

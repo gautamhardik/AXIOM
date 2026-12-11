@@ -24,6 +24,7 @@ TMP = Path(tempfile.mkdtemp(prefix="axiom-test-"))
 os.environ["DATA_DIR"] = str(TMP)
 os.environ["AGENT_MODE"] = "offline"
 os.environ["RATE_LIMIT_PER_MINUTE"] = "0"
+os.environ["WARM_UP"] = "false"
 for key in ("NVIDIA_API_KEY", "GROQ_API_KEY", "OPENROUTER_API_KEY", "GEMINI_API_KEY", "LLM_BASE_URL"):
     os.environ.pop(key, None)
 

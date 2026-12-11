@@ -63,6 +63,7 @@ class Settings(BaseSettings):
     # Trust X-Forwarded-For for client IPs (enable only behind a reverse proxy you control).
     TRUST_PROXY_HEADERS: bool = False
     SESSION_TTL_DAYS: int = 30
+    WARM_UP: bool = True  # run the start-screen questions once at startup
 
     @property
     def db_path(self) -> Path:

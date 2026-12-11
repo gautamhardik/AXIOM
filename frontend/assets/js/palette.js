@@ -16,8 +16,11 @@ export function createPalette({ actions, questions, recent, onAsk }) {
     const groups = [];
     if (term) groups.push(["Ask", [{ label: `Ask: “${q.trim()}”`, icon: "arrow-right", run: () => onAsk(q.trim()) }]]);
     groups.push(["Actions", actions().filter((a) => match(a.label))]);
-    groups.push(["Suggested questions", questions().filter((s) => match(s.label) || match(s.query)).slice(0, 6).map((s) => ({ label: s.query, icon: "spark", run: () => onAsk(s.query) }))]);
-    groups.push(["Recent", recent().filter(match).slice(0, 5).map((r) => ({ label: r, icon: "retry", run: () => onAsk(r) }))]);
+    const suggested = questions().filter((s) => match(s.label) || match(s.query)).slice(0, 6);
+    const seen = new Set(suggested.map((s) => s.query.trim().toLowerCase()));
+    groups.push(["Suggested questions", suggested.map((s) => ({ label: s.query, icon: "spark", run: () => onAsk(s.query) }))]);
+    // a recent question that is also a suggestion is listed once
+    groups.push(["Recent", recent().filter((r) => match(r) && !seen.has(r.trim().toLowerCase())).slice(0, 5).map((r) => ({ label: r, icon: "retry", run: () => onAsk(r) }))]);
     items = [];
     list.replaceChildren();
     for (const [name, group] of groups) {
