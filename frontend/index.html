@@ -1,145 +1,193 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en" data-theme="light">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AXIOM — Ask. Analyze. Understand.</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=7.2">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Axiom</title>
+  <meta name="description" content="Ask plain-English questions about the Olist Brazilian e-commerce dataset and get verified numbers, charts and the SQL behind them.">
+  <meta name="color-scheme" content="dark light">
+  <link rel="icon" href="/assets/img/mark.svg?v=4" type="image/svg+xml">
+  <link rel="preload" href="/assets/fonts/outfit-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/css/app.css">
+  <script src="/assets/js/theme.js"></script>
 </head>
 <body>
-    <div class="pista-shell">
-        <!-- Compact Left Icon Rail -->
-        <aside class="rail-nav" id="rail-nav">
-            <div class="rail-brand" title="AXIOM — Ask. Analyze. Understand.">
-                <span class="brand-sparkle">✦</span>
-            </div>
-            <div class="rail-actions">
-                <button class="rail-icon-btn" onclick="startNewChat()" title="New Chat (Ctrl+N)">
-                    <i data-lucide="plus" size="18"></i>
-                </button>
-                <button class="rail-icon-btn" onclick="toggleHistoryDrawer()" title="Recent Investigations">
-                    <i data-lucide="history" size="18"></i>
-                </button>
-                <button class="rail-icon-btn" onclick="togglePinnedDashboardDrawer()" title="Pinned Analytical Dashboard (Ctrl+/)">
-                    <i data-lucide="layout-dashboard" size="18"></i>
-                </button>
-            </div>
-            <div class="rail-bottom">
-                <button class="rail-icon-btn" id="theme-toggle-btn" onclick="toggleTheme()" title="Toggle Dark / Warm Light Theme">
-                    <i data-lucide="moon" size="17" id="theme-icon"></i>
-                </button>
-                <button class="rail-icon-btn" title="Olist Dataset Connected">
-                    <span class="connected-dot"></span>
-                </button>
-            </div>
-        </aside>
+  <canvas class="bg" id="bg" aria-hidden="true"></canvas>
+  <a class="skip-link" href="#composer-input">Skip to the question box</a>
 
-        <!-- Slide-out History / Saved Drawer -->
-        <div class="history-drawer" id="history-drawer">
-            <div class="drawer-header">
-                <span class="drawer-title">Recent Investigations</span>
-                <button class="drawer-close-btn" onclick="toggleHistoryDrawer()">
-                    <i data-lucide="x" size="14"></i>
-                </button>
-            </div>
-            <div class="drawer-list" id="drawer-recent-list">
-                <button class="drawer-item" onclick="submitUserQuery('Show monthly revenue for 2017')">
-                    <span class="item-title">Monthly revenue 2017</span>
-                    <span class="item-meta">Today</span>
-                </button>
-                <button class="drawer-item" onclick="submitUserQuery('What are the top 5 product categories by revenue?')">
-                    <span class="item-title">Top categories</span>
-                    <span class="item-meta">Yesterday</span>
-                </button>
-                <button class="drawer-item" onclick="submitUserQuery('Investigate delivery delays vs review scores')">
-                    <span class="item-title">Delivery vs reviews</span>
-                    <span class="item-meta">Yesterday</span>
-                </button>
-            </div>
+  <div class="app" id="app">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Conversations">
+      <div class="sidebar-head">
+        <a class="brand" href="/" aria-label="Axiom home">
+          <span class="brand-mark" aria-hidden="true"><svg class="i"><use href="#i-logo"/></svg></span>
+          <span class="brand-word">Axiom</span>
+        </a>
+        <button class="icon-btn side-toggle only-desktop" id="sidebar-collapse" aria-label="Collapse sidebar" aria-controls="sidebar" aria-expanded="true" data-tip="Collapse sidebar (Ctrl B)">
+          <svg class="i"><use href="#i-sidebar"/></svg>
+        </button>
+        <button class="icon-btn only-mobile" id="sidebar-close" aria-label="Close sidebar">
+          <svg class="i"><use href="#i-x"/></svg>
+        </button>
+      </div>
+
+      <button class="btn btn-primary btn-new" id="new-chat" data-tip="New chat">
+        <svg class="i"><use href="#i-plus"/></svg><span>New chat</span>
+        <kbd class="kbd">⌘ J</kbd>
+      </button>
+
+      <label class="search" data-tip="Search chats">
+        <svg class="i"><use href="#i-search"/></svg>
+        <input type="search" id="conv-search" placeholder="Search chats" aria-label="Search chats" autocomplete="off">
+      </label>
+
+      <nav class="conv-list" id="conv-list" aria-label="Chat history"></nav>
+
+      <div class="sidebar-foot">
+        <button class="nav-item" id="open-board" data-tip="Board">
+          <svg class="i"><use href="#i-pin"/></svg><span>Board</span><span class="count" id="board-count" hidden>0</span>
+        </button>
+        <button class="nav-item" id="open-palette" data-tip="Command menu">
+          <svg class="i"><use href="#i-command"/></svg><span>Command menu</span><kbd class="kbd">⌘ K</kbd>
+        </button>
+        <button class="nav-item" id="toggle-theme" aria-label="Toggle colour theme" data-tip="Theme">
+          <svg class="i theme-dark"><use href="#i-moon"/></svg><svg class="i theme-light"><use href="#i-sun"/></svg><span>Theme</span>
+        </button>
+        <div class="dataset-card" id="dataset-card" data-tip="Olist dataset">
+          <span class="ws-avatar" aria-hidden="true">OL</span>
+          <div class="ws-text">
+            <div class="dataset-title">Olist dataset</div>
+            <div class="dataset-sub" id="dataset-sub">Connecting…</div>
+          </div>
+          <span class="dot" id="status-dot" aria-hidden="true"></span>
         </div>
+      </div>
+    </aside>
+    <div class="scrim" id="scrim" hidden></div>
 
-        <!-- Slide-out Pinned Multi-Card Dashboard Drawer -->
-        <div class="pinned-dashboard-drawer" id="pinned-dashboard-drawer">
-            <div class="drawer-header">
-                <span class="drawer-title">Pinned Analytical Dashboard</span>
-                <button class="drawer-close-btn" onclick="togglePinnedDashboardDrawer()">
-                    <i data-lucide="x" size="14"></i>
-                </button>
-            </div>
-            <div class="dashboard-controls-bar">
-                <button class="dash-action-btn" onclick="refreshPinnedDashboard()" title="Re-query all pinned cards and check for diffs">
-                    <i data-lucide="refresh-cw" size="12"></i>
-                    <span>Refresh All</span>
-                </button>
-                <button class="dash-action-btn" onclick="exportBoardroomReport()" title="Export executive briefing report">
-                    <i data-lucide="download" size="12"></i>
-                    <span>Briefing</span>
-                </button>
-                <button class="dash-action-btn danger-btn" onclick="clearAllPinnedCharts()" title="Remove all pinned charts">
-                    <i data-lucide="trash-2" size="12"></i>
-                    <span>Clear All</span>
-                </button>
-            </div>
-            <div class="pinned-dashboard-grid" id="pinned-dashboard-grid">
-                <!-- Dynamically filled with pinned chart cards -->
-            </div>
+    <!-- Main -->
+    <main class="main" id="main">
+      <header class="topbar">
+        <button class="icon-btn only-mobile" id="sidebar-open" aria-label="Open sidebar"><svg class="i"><use href="#i-menu"/></svg></button>
+        <span class="mode-pill" id="mode-pill" hidden></span>
+        <h1 class="conv-title" id="conv-title">New chat</h1>
+        <div class="topbar-actions">
+          <button class="btn btn-glass" id="export-conv" title="Export this chat as Markdown"><svg class="i"><use href="#i-download"/></svg><span class="hide-sm">Export</span></button>
+          <button class="btn btn-glass" id="open-board-top"><svg class="i"><use href="#i-pin"/></svg><span class="hide-sm">Board</span></button>
         </div>
-        <main class="chat-viewport">
-            <!-- Minimalist Top Bar -->
-            <header class="chat-topbar">
-                <div class="topbar-brand">
-                    <span class="brand-text">AXIOM</span>
-                    <span class="brand-sub">· Ask. Analyze. Understand.</span>
-                </div>
-                <div class="topbar-status">
-                    <button class="topbar-action-btn" onclick="exportBoardroomReport()" title="Export Executive Boardroom Briefing">
-                        <i data-lucide="file-text" size="13"></i>
-                        <span>Executive Briefing</span>
-                    </button>
-                    <button class="topbar-action-btn" onclick="togglePinnedDashboardDrawer()" title="View Pinned Multi-Card Dashboard (Ctrl+/)">
-                        <i data-lucide="layout-dashboard" size="13"></i>
-                        <span>Dashboard</span>
-                    </button>
-                    <span class="status-indicator-dot"></span>
-                    <span class="status-text">Olist Connected</span>
-                </div>
-            </header>
+      </header>
 
-            <!-- Conversation Thread Area -->
-            <div class="conversation-scroll" id="conversation-scroll">
-                <!-- Welcome Screen / Conversation Turns Rendered Here -->
-            </div>
+      <section class="thread" id="thread" aria-busy="false">
+        <!-- Start screen -->
+        <div class="hero" id="hero">
+          <div class="hero-inner">
+            <div class="crystal-wrap" aria-hidden="true"><canvas class="crystal" id="crystal"></canvas></div>
+            <p class="badge"><em>Live</em><span>Charts, tables and SQL in every answer</span></p>
+            <h2 class="hero-title">Ask. See. Understand.</h2>
+            <p class="hero-sub" id="hero-sub">Instant answers from 99,441 Brazilian marketplace orders, with the chart, the table and the exact SQL behind every number.</p>
+            <div class="hero-slot" id="hero-slot"></div>
+            <div class="starter-grid" id="starter-grid" aria-label="Example questions"></div>
+          </div>
+        </div>
+        <ol class="messages" id="messages"></ol>
+      </section>
 
-            <!-- Focused Bottom Message Composer -->
-            <div class="composer-outer">
-                <div class="composer-inner">
-                    <textarea 
-                        id="query-input" 
-                        placeholder="Ask AXIOM anything about your sales data (Press Enter to send, Shift+Enter for newline)..." 
-                        rows="1"
-                        autocomplete="off"
-                    ></textarea>
-                    <button type="button" id="send-btn" onclick="handleSend()" title="Send">
-                        <i data-lucide="arrow-up" size="16"></i>
-                    </button>
-                </div>
-                <div class="composer-hint">
-                    <span>Tip: Press <kbd>Ctrl</kbd> + <kbd>K</kbd> to focus · <kbd>Ctrl</kbd> + <kbd>/</kbd> for Dashboard · <kbd>Esc</kbd> to close drawers</span>
-                </div>
+      <footer class="composer-wrap" id="dock">
+        <form class="composer" id="composer" autocomplete="off">
+          <div class="composer-in">
+            <label for="composer-input" class="sr-only">Ask a question about the data</label>
+            <textarea id="composer-input" rows="1" maxlength="1000" placeholder="Ask about revenue, categories, sellers, delivery, reviews…" enterkeyhint="send"></textarea>
+            <div class="composer-bar">
+              <div class="composer-hints">
+                <span class="hint"><kbd class="kbd">Enter</kbd> to send</span>
+                <span class="hint hide-sm"><kbd class="kbd">Shift</kbd> <kbd class="kbd">Enter</kbd> new line</span>
+                <span class="hint counter" id="char-count" hidden></span>
+              </div>
+              <button type="submit" class="send" id="send-btn" aria-label="Send question" disabled>
+                <svg class="i i-send"><use href="#i-arrow-up"/></svg>
+                <svg class="i i-stop"><use href="#i-stop"/></svg>
+              </button>
             </div>
-        </main>
+          </div>
+        </form>
+        <p class="disclaimer" id="disclaimer">Answers come from the public Olist dataset, Sep 2016 to Aug 2018. Correlations are not causes.</p>
+      </footer>
+    </main>
+
+    <!-- Board drawer -->
+    <aside class="drawer" id="board" aria-label="Pinned board" aria-hidden="true" tabindex="-1">
+      <header class="drawer-head">
+        <div>
+          <h2>Board</h2>
+          <p class="muted" id="board-sub">Pinned answers, re-run on demand.</p>
+        </div>
+        <div class="drawer-actions">
+          <button class="btn btn-glass" id="board-refresh"><svg class="i"><use href="#i-refresh"/></svg><span>Refresh all</span></button>
+          <button class="btn btn-glass danger" id="board-clear"><svg class="i"><use href="#i-trash"/></svg><span>Clear</span></button>
+          <button class="icon-btn" id="board-close" aria-label="Close board"><svg class="i"><use href="#i-x"/></svg></button>
+        </div>
+      </header>
+      <div class="board-grid" id="board-grid"></div>
+    </aside>
+  </div>
+
+  <!-- Command palette -->
+  <div class="palette-backdrop" id="palette" hidden>
+    <div class="palette" role="dialog" aria-modal="true" aria-label="Command menu">
+      <label class="palette-input">
+        <svg class="i"><use href="#i-search"/></svg>
+        <input id="palette-input" placeholder="Type a question or a command…" aria-label="Command or question" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="palette-list">
+        <kbd class="kbd">Esc</kbd>
+      </label>
+      <ul class="palette-list" id="palette-list" role="listbox"></ul>
     </div>
+  </div>
 
-    <script src="app.js?v=7.9"></script>
-    <script>
-        lucide.createIcons();
-    </script>
+  <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+  <div class="sr-only" id="sr-status" role="status" aria-live="polite"></div>
+
+  <!-- Icon sprite (Lucide-style strokes, drawn for this project) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-logo" viewBox="0 0 64 64"><g stroke="none"><polygon points="32,32 32,4 56,18" fill="#d6fbff"/><polygon points="32,32 56,18 56,46" fill="#8fe3e6"/><polygon points="32,32 56,46 32,60" fill="#22a3a8"/><polygon points="32,32 32,60 8,46" fill="#0b6870"/><polygon points="32,32 8,46 8,18" fill="#2bb3a0"/><polygon points="32,32 8,18 32,4" fill="#a5f3fc"/></g></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 17v5M9 3h6l-1 6 3 3v2H7v-2l3-3z"/></symbol>
+      <symbol id="i-command" viewBox="0 0 24 24"><path d="M9 6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3z"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+      <symbol id="i-sidebar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9.5 4v16M15 10l-2 2 2 2"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol>
+      <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+      <symbol id="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8M21 3v5h-5"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></symbol>
+      <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+      <symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/></symbol>
+      <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></symbol>
+      <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></symbol>
+      <symbol id="i-csv" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 14h8M8 17h5"/></symbol>
+      <symbol id="i-retry" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></symbol>
+      <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></symbol>
+      <symbol id="i-trend" viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8M15 7h6v6"/></symbol>
+      <symbol id="i-truck" viewBox="0 0 24 24"><path d="M3 6h11v10H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
+      <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.3l1-6.2L3 9.7l6.2-.9z"/></symbol>
+      <symbol id="i-card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></symbol>
+      <symbol id="i-store" viewBox="0 0 24 24"><path d="M3 9l2-5h14l2 5M4 9v11h16V9M3 9h18M9 20v-6h6v6"/></symbol>
+      <symbol id="i-scatter" viewBox="0 0 24 24"><circle cx="7" cy="15" r="1.5"/><circle cx="11" cy="10" r="1.5"/><circle cx="16" cy="13" r="1.5"/><circle cx="18" cy="6" r="1.5"/><path d="M3 3v18h18"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></symbol>
+      <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+      <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    </defs>
+  </svg>
+
+  <script src="/assets/vendor/chart.umd.min.js" defer></script>
+  <script type="module" src="/assets/js/main.js"></script>
 </body>
 </html>

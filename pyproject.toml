@@ -1,28 +1,50 @@
 [build-system]
-requires = ["setuptools>=61.0.0"]
+requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "ecommerce-analytics-chatbot"
-version = "0.1.0"
-description = "E-Commerce Sales Analytics Chatbot"
+name = "axiom-analytics"
+version = "2.0.0"
+description = "Ask plain-English questions about the Olist Brazilian e-commerce dataset and get verified numbers, charts and the SQL behind them."
 readme = "README.md"
-requires-python = ">=3.10"
+license = { text = "MIT" }
+requires-python = ">=3.11"
 dependencies = [
-    "fastapi",
-    "uvicorn",
-    "mcp",
-    "pydantic",
-    "pydantic-settings",
-    "google-genai",
-    "requests"
+    "fastapi>=0.115,<1",
+    "uvicorn[standard]>=0.30,<1",
+    "pydantic>=2.7,<3",
+    "pydantic-settings>=2.3,<3",
+    "httpx>=0.27,<1",
+    "mcp>=2.0,<3",
 ]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "pytest-asyncio>=0.23",
+    "ruff>=0.6",
+]
+data = ["kaggle>=1.6"]
+
+[project.scripts]
+axiom-setup = "backend.db.setup:main"
 
 [tool.setuptools.packages.find]
 include = ["backend*"]
 
+[tool.setuptools.package-data]
+backend = ["db/*.sql"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-norecursedirs = ["benchmarks", "tests/benchmarks"]
-addopts = "--ignore=tests/benchmarks"
-python_files = ["test_*.py"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = ["realdata: needs the full Olist database at data/olist.db"]
+
+[tool.ruff]
+line-length = 140
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S"]
+ignore = ["S101", "S608", "S603", "E501", "B008"]

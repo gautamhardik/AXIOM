@@ -55,3 +55,8 @@ Thumbs.db
 # Generated test/benchmark outputs
 tests/benchmarks/*.json
 
+
+# Tooling caches and partial builds
+.ruff_cache/
+data/*.building
+data/app.db*
