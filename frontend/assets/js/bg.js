@@ -5,7 +5,8 @@
 import { prefersReducedMotion } from "./util.js";
 
 const THEMES = {
-  light: { cols: ["#eaf6f6", "#dcf1f1", "#c3e7e6", "#f6fffe", "#ffffff"], lines: 0.8, veins: 0.13, glow: 0.45 },
+  // "Mist": a soft two-tone wash (light top-left, deeper bottom-right) so the white light reads, quiet veins, small glow
+  light: { cols: ["#d6ebeb", "#bcdfdf", "#a2d1d1", "#eef9f9", "#ffffff"], lines: 0.9, veins: 0.1, glow: 0.3 },
   dark: { cols: ["#06171c", "#0b2a31", "#1f565c", "#0f3a40", "#5fd4d8"], lines: 0.32, veins: 0.18, glow: 0.22 },
 };
 
@@ -24,7 +25,7 @@ vec4 m=max(.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.);m=m*m;
 return 42.*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));}`;
 
 const FRAGMENT = NOISE + `
-uniform float t; uniform vec2 r; uniform vec2 m; uniform vec3 c[5]; uniform float uLines; uniform float uVeins; uniform float uGlow;
+uniform float t; uniform vec2 r; uniform vec2 m; uniform vec3 c[5]; uniform float uLines; uniform float uVeins; uniform float uGlow; uniform vec3 uTint; uniform vec3 uGlowCol;
 varying vec2 vUv;
 void main() {
   vec2 p = vUv; p.x *= r.x / r.y; float s = t * .05;
@@ -36,7 +37,8 @@ void main() {
   }
   float diag = smoothstep(-.2, 1.2, (1. - vUv.x) * .5 + vUv.y * .6 + snoise(vec3(p * .6, s * .5)) * .15);
   vec3 col = mix(c[1], c[0], diag);
-  col = mix(col, c[4], pow(1. - a, 3.4) * uLines);
+  vec3 lc = mix(c[4], uTint, smoothstep(-.4, .6, snoise(vec3(p * .7, s * .6))));
+  col = mix(col, lc, pow(1. - a, 3.4) * uLines);
   col = mix(col, c[3], pow(1. - a, 1.6) * .3);
   // marble: long, fine veins from a warped sine
   vec2 mq = p + vec2(snoise(vec3(p * .9, 9.)), snoise(vec3(p * .9 + 3., 9.))) * .55 + vec2(0., s * .15);
@@ -45,7 +47,7 @@ void main() {
   col = mix(col, c[2] * .9, clamp(vein, 0., 1.) * uVeins);
   // soft light pooled where the question box sits
   float ar = r.x / r.y;
-  col = mix(col, c[4], smoothstep(.6, 0., distance(vec2(vUv.x * ar, vUv.y), vec2(ar * .55, .48))) * uGlow);
+  col = mix(col, uGlowCol, smoothstep(.6, 0., distance(vec2(vUv.x * ar, vUv.y), vec2(ar * .55, .48))) * uGlow);
   float g = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
   col += (g - .5) * .02;
   gl_FragColor = vec4(col, 1.);
@@ -75,6 +77,7 @@ export async function startBackground(canvas) {
     t: { value: 0 }, r: { value: new THREE.Vector2(1, 1) }, m: { value: new THREE.Vector2() },
     c: { value: theme().cols.map((x) => new THREE.Color(x)) },
     uLines: { value: theme().lines }, uVeins: { value: theme().veins }, uGlow: { value: theme().glow },
+    uTint: { value: new THREE.Color(theme().tint || theme().cols[4]) }, uGlowCol: { value: new THREE.Color(theme().glowCol || theme().cols[4]) },
   };
   const mat = new THREE.ShaderMaterial({
     uniforms: u,
@@ -94,6 +97,7 @@ export async function startBackground(canvas) {
     const th = theme();
     th.cols.forEach((x, i) => u.c.value[i].set(x));
     u.uLines.value = th.lines; u.uVeins.value = th.veins; u.uGlow.value = th.glow;
+    u.uTint.value.set(th.tint || th.cols[4]); u.uGlowCol.value.set(th.glowCol || th.cols[4]);
     renderer.render(scene, camera);
   };
 

@@ -168,7 +168,10 @@ a { color: inherit; }
 .topbar-actions { display: flex; align-items: center; gap: 8px; }
 .topbar .btn { height: 36px; padding: 0 12px; }
 
-.thread { overflow-y: auto; overflow-x: hidden; scroll-behavior: smooth; min-height: 0; scrollbar-gutter: stable; }
+.thread { overflow-y: auto; overflow-x: hidden; scroll-behavior: smooth; min-height: 0; scrollbar-gutter: stable;
+  /* content fades out at the top and bottom edges instead of being cut by a hard line */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 18px, #000 calc(100% - 40px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 18px, #000 calc(100% - 40px), transparent 100%); }
 .messages { list-style: none; margin: 0 auto; padding: 18px 32px 40px; max-width: calc(var(--thread-w) + 64px); display: flex; flex-direction: column; gap: 26px; }
 .messages:empty { display: none; }
 
