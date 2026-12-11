@@ -9,10 +9,10 @@
 
 ## 0. Briefing (read this first)
 - **Task:** AXIOM is a chat-style analytics assistant that answers plain-English business questions over the public Olist Brazilian e-commerce dataset (2016–2018), returning a narrative, a chart and the underlying table.
-- **Where we are:** repo cloned from `github.com/gautamhardik/AXIOM` (`master` @ `37f0126`). Audit pass 1 found many correctness, security and packaging defects (§11). The backend was rebuilt (§3) and a new frontend written on local branch `overhaul`. Audit pass 2 (security + correctness) findings are fixed (§11). Nothing committed or pushed yet.
+- **Where we are:** repo cloned from `github.com/gautamhardik/AXIOM` (`master` @ `37f0126`). Audit pass 1 found many correctness, security and packaging defects (§11). The backend was rebuilt (§3) and a new frontend written on local branch `overhaul`. Audit pass 2 (security + correctness) findings are fixed (§11). Committed locally as `f2d56f3` on `overhaul` (145 files, +11,410 / −16,293); not pushed.
 - **What the system is:** FastAPI backend over SQLite built from the Olist CSVs plus two derived fact tables; 12 parameterised analytics tools (also served over MCP); a deterministic question parser; optional LLM tier (any OpenAI-compatible provider) used only to plan unmapped questions and to write narratives that pass a number-grounding check; static frontend. All code is the project's own; libraries: FastAPI, Uvicorn, Pydantic, httpx, MCP SDK, Chart.js 4, three.js 0.170, Outfit / Geist Mono fonts (OFL), all self-hosted.
 - **Main strategic fact:** the original test suite passed 47/47 while the app answered many questions wrongly (filters ignored, wrong units, wrong sort). Passing tests here did not mean correct answers; the query battery in §7 is the real check.
-- **Next decision:** owner to approve committing / pushing `overhaul` (logo chosen: option 2 "Prism", S-2026-12-11h).
+- **Next decision:** owner to decide whether to push `overhaul` / open a PR (committed locally as `f2d56f3`).
 - **Rules you must not break:** §8 rows 1–3 (revenue definition, no LLM-written SQL, no fabricated numbers).
 
 ## 1. Project Overview
@@ -35,7 +35,7 @@
 6. ~~[P1] UI redesign after two owner rejections~~ — done (S-2026-12-11f): Glacier design chosen from 6 + 4 + 6 + 3 rendered mockups; built and checked in the browser pane (desktop, 375 px phone, light and dark, board, command menu).
 7. ~~[P2] Truthful README, `.gitignore`~~ — done. `.ai/` kept for now: it holds the original frozen spec, which conflicts with the rebuild (§11 "Spec conflict"); owner decides.
 
-**Open decisions for the user:** (1) push / PR of branch `overhaul`; (2) the original frozen spec in `.ai/` (exactly six MCP tools, web app calling tools through an MCP stdio client) vs the rebuild (12 tools called in-process; MCP server exposes all 12) — keep, or align; (3) license: the old README claimed MIT but no `LICENSE` file exists.
+**Open decisions for the user:** (1) push / PR of branch `overhaul` (committed locally, `f2d56f3`); (2) the original frozen spec in `.ai/` (exactly six MCP tools, web app calling tools through an MCP stdio client) vs the rebuild (12 tools called in-process; MCP server exposes all 12) — keep, or align; (3) license: the old README claimed MIT but no `LICENSE` file exists.
 
 ## 3. Methodology — How the System Works Now
 | Stage | What it does | File |
@@ -204,7 +204,8 @@ kaggle datasets download olistbr/brazilian-ecommerce -p data/raw --unzip
 - **Logo options:** 1 Facet (A from two ice facets), 2 Prism (hexagonal crystal), 3 Axis (chart line in a tile), 4 Shard (slanted ice shard), 5 Monogram (lowercase a with ice sparkle), 6 Summit (glacier peak). Each shown on light and dark, as app icon at 76/44/24 px and in one colour. Brand board: 8-colour palette, gradient, Outfit + Geist Mono, three tagline options, voice rules.
 - **Problems:** first render of options 3 and 5 one-colour versions were solid blobs (CSS filter on a tile logo) → drew dedicated one-colour symbols. Rail search did nothing (hidden input cannot take focus) → click handler expands first, focuses next frame. CSS `::after` tooltips would be clipped by the sidebar's `overflow: hidden` → single body-level tooltip.
 - **Owner decision:** "Prism is fine" → applied: `~ frontend/index.html` (`i-logo` symbol, favicon `?v=4`), `~ frontend/assets/img/mark.svg`, `~ frontend/assets/css/app.css` (`.brand-mark`, `.avatar`). Wordmark kept in Outfit (the Sora wordmark in the mockup would need another self-hosted font). Tests 170 passed.
-- **Next:** owner review; commit/push decision.
+- **Commit:** owner said "Commit it" → `git add -A` + commit `f2d56f3` "Rebuild AXIOM: correct analytics backend and new Glacier chat UI" on local `overhaul`, author = repo git identity, no co-author trailer. Pre-commit checks: no `.env`/DB/secrets among added files (key fields in `.env.example` empty; regex scan for API-key patterns found none); `data/`, `.venv/`, caches ignored. Not pushed.
+- **Next:** push / PR decision.
 
 ### S-2026-12-11g — Motion, transitions and a 3D ice crystal
 - **Intent:** owner asked for smooth effects, transitions and suitable 3D elements.
