@@ -74,7 +74,7 @@ export async function startCrystal(canvas) {
     return;
   }
   if (!wanted) { renderer.dispose(); stopFn = null; return; } // the start screen closed while loading
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
   camera.position.set(0, 0.15, 5.6);

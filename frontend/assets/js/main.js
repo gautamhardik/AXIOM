@@ -247,6 +247,11 @@ function cardOpts(question) {
 function scrollToBottom(force = false) {
   if (force || stickToBottom) els.thread.scrollTop = els.thread.scrollHeight;
 }
+function showFromTop(el) {
+  stickToBottom = false;
+  const top = el.getBoundingClientRect().top - els.thread.getBoundingClientRect().top + els.thread.scrollTop - 16;
+  els.thread.scrollTo({ top: Math.max(0, top) });
+}
 els.thread.addEventListener("scroll", () => {
   stickToBottom = els.thread.scrollHeight - els.thread.scrollTop - els.thread.clientHeight < 120;
 }, { passive: true });
@@ -276,7 +281,8 @@ async function ask(raw) {
   const controller = new AbortController();
   setBusy(controller);
 
-  els.messages.append(userMessage(question));
+  const qEl = userMessage(question);
+  els.messages.append(qEl);
   const card = answerCard(cardOpts(question));
   els.messages.append(card.el);
   stickToBottom = true;
@@ -287,8 +293,9 @@ async function ask(raw) {
   try {
     await streamAnswer(question, convId, {
       stage: (d) => { card.stage(d.label); scrollToBottom(); },
-      result: (d) => { card.result(d); scrollToBottom(); },
-      delta: (d) => { card.delta(d.text); scrollToBottom(); },
+      // once the answer arrives, show it from its start (the question above it) and stop following the bottom
+      result: (d) => { card.result(d); showFromTop(qEl); },
+      delta: (d) => card.delta(d.text),
       replace: (d) => card.replace(d.text),
       done: (d) => { card.done(d); final = d; },
       error: (d) => { failed = d.message; card.error(d.message); },
@@ -311,7 +318,6 @@ async function ask(raw) {
   if (currentId !== convId) return;
   els.title.textContent = store.get(convId)?.title || "New chat";
   if (final) $("#sr-status").textContent = `Answer ready. ${plainText(final.answer || "").slice(0, 400)}`;
-  scrollToBottom();
   if (window.matchMedia("(pointer: fine)").matches) els.input.focus({ preventScroll: true });
 }
 
@@ -453,6 +459,32 @@ function exportConversation() {
   toast("Conversation exported");
 }
 
+// ------------------------------------------------------------------ clear chat
+// Deletes the open chat and returns to the start screen. From the top bar it asks for a second click first.
+function clearChat() {
+  const c = currentId && store.get(currentId);
+  if (!c || !c.turns.length) { toast("Nothing to clear yet.", true); return; }
+  store.remove(c.id);
+  newChat();
+  toast("Chat cleared");
+}
+const clearBtn = $("#clear-conv");
+let clearArmed = null;
+function disarmClear() {
+  clearTimeout(clearArmed); clearArmed = null;
+  clearBtn.classList.remove("armed");
+  clearBtn.querySelector("span").textContent = "Clear";
+}
+clearBtn.addEventListener("click", () => {
+  const c = currentId && store.get(currentId);
+  if (!c || !c.turns.length) { toast("Nothing to clear yet.", true); return; }
+  if (clearArmed) { disarmClear(); clearChat(); return; }
+  clearBtn.classList.add("armed");
+  clearBtn.querySelector("span").textContent = "Click to confirm";
+  clearArmed = setTimeout(disarmClear, 3000);
+});
+clearBtn.addEventListener("blur", () => clearArmed && disarmClear());
+
 // ------------------------------------------------------------------ palette & shortcuts
 const palette = createPalette({
   actions: () => [
@@ -461,6 +493,7 @@ const palette = createPalette({
     { label: isCollapsed() ? "Expand sidebar" : "Collapse sidebar", icon: "menu", kbd: `${modKey} B`, run: toggleCollapsed },
     { label: "Toggle light / dark theme", icon: "moon", run: () => toggleTheme() },
     { label: "Export conversation as Markdown", icon: "download", run: exportConversation },
+    { label: "Clear this chat", icon: "trash", run: clearChat },
   ],
   questions: () => starters,
   recent: () => [...new Set(store.all().flatMap((c) => c.turns.map((t) => t.question)))],
