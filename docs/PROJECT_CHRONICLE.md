@@ -12,7 +12,7 @@
 - **Where we are:** repo cloned from `github.com/gautamhardik/AXIOM` (`master` @ `37f0126`). Audit pass 1 found many correctness, security and packaging defects (§11). The backend was rebuilt (§3) and a new frontend written on local branch `overhaul`. Audit pass 2 (security + correctness) findings are fixed (§11). Committed locally as `f2d56f3` on `overhaul` (145 files, +11,410 / −16,293); not pushed.
 - **What the system is:** FastAPI backend over SQLite built from the Olist CSVs plus two derived fact tables; 12 parameterised analytics tools (also served over MCP); a deterministic question parser; optional LLM tier (any OpenAI-compatible provider) used only to plan unmapped questions and to write narratives that pass a number-grounding check; static frontend. All code is the project's own; libraries: FastAPI, Uvicorn, Pydantic, httpx, MCP SDK, Chart.js 4, three.js 0.170, Outfit / Geist Mono fonts (OFL), all self-hosted.
 - **Main strategic fact:** the original test suite passed 47/47 while the app answered many questions wrongly (filters ignored, wrong units, wrong sort). Passing tests here did not mean correct answers; the query battery in §7 is the real check.
-- **Next decision:** owner review of the demo GIF (`~/Downloads/axiom-demo.gif`, S-2026-12-12a), then push / PR of `overhaul` (local commits `f2d56f3`, `757ea5b`, `38c8d34`, `606fafe`; nothing pushed).
+- **Next decision:** owner review of the demo GIF (`~/Downloads/axiom-demo.gif`, S-2026-12-12a), then a PR / merge of `overhaul` into `master` (branch pushed 2026-12-16, head `8550e38`).
 - **Rules you must not break:** §8 rows 1–3 (revenue definition, no LLM-written SQL, no fabricated numbers).
 
 ## 1. Project Overview
@@ -200,6 +200,9 @@ kaggle datasets download olistbr/brazilian-ecommerce -p data/raw --unzip
 ```
 
 ## 13. Session Log (newest first)
+### S-2026-12-16a — Pushed to GitHub
+- Committed `8550e38` (clear chat, answer scroll, lighter compositing) and pushed branch `overhaul` to `origin` (github.com/gautamhardik/AXIOM, new branch, 6 commits on top of `master` @ `37f0126`). `master` untouched; no PR opened.
+
 ### S-2026-12-12f — Clear chat
 - **Owner request:** a clear-chat option.
 - **Changes:** `~ frontend/index.html` (top-bar "Clear" button, trash icon, before Export); `~ frontend/assets/js/main.js` (`clearChat()` deletes the open chat from local history and returns to the start screen; the button needs a second click within 3 s, label shows "Click to confirm" in red; empty chat → "Nothing to clear yet."; command-menu action "Clear this chat"); `~ frontend/assets/css/app.css` (`.btn-glass.armed`).
