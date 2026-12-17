@@ -12,7 +12,7 @@
 - **Where we are:** repo cloned from `github.com/gautamhardik/AXIOM` (`master` @ `37f0126`). Audit pass 1 found many correctness, security and packaging defects (§11). The backend was rebuilt (§3) and a new frontend written on local branch `overhaul`. Audit pass 2 (security + correctness) findings are fixed (§11). Committed locally as `f2d56f3` on `overhaul` (145 files, +11,410 / −16,293); not pushed.
 - **What the system is:** FastAPI backend over SQLite built from the Olist CSVs plus two derived fact tables; 12 parameterised analytics tools (also served over MCP); a deterministic question parser; optional LLM tier (any OpenAI-compatible provider) used only to plan unmapped questions and to write narratives that pass a number-grounding check; static frontend. All code is the project's own; libraries: FastAPI, Uvicorn, Pydantic, httpx, MCP SDK, Chart.js 4, three.js 0.170, Outfit / Geist Mono fonts (OFL), all self-hosted.
 - **Main strategic fact:** the original test suite passed 47/47 while the app answered many questions wrongly (filters ignored, wrong units, wrong sort). Passing tests here did not mean correct answers; the query battery in §7 is the real check.
-- **Next decision:** owner review of the demo GIF (`~/Downloads/axiom-demo.gif`, S-2026-12-12a), then a PR / merge of `overhaul` into `master` (branch pushed 2026-12-16, head `8550e38`).
+- **Next decision:** none open on merging: `overhaul` merged into `master` via PR #1 (`6b778fa`, S-2026-12-17m). Live at https://axiom-seven-lovat.vercel.app.
 - **Rules you must not break:** §8 rows 1–3 (revenue definition, no LLM-written SQL, no fabricated numbers).
 
 ## 1. Project Overview
@@ -208,6 +208,10 @@ kaggle datasets download olistbr/brazilian-ecommerce -p data/raw --unzip
 ```
 
 ## 13. Session Log (newest first)
+### S-2026-12-17m — PR #1 merged into master
+- **Owner request:** "merge it". https://github.com/gautamhardik/AXIOM/pull/1 (`overhaul` → `master`; title and description updated earlier today to cover the deployment work) merged with a merge commit at 2026-12-17T09:45:53Z, merge commit `6b778fa`, head `dccafde`. Checks before merge: tests on Python 3.11/3.12/3.13, docker, Vercel all passed; CodeRabbit skipped. Branch `overhaul` kept. Local `master` fast-forwarded to `origin/master`.
+- Committed to `master` on owner request ("Commit to master").
+
 ### S-2026-12-17l — Committed and pushed
 - **Owner request:** "commit and push it". Branch `overhaul`, pushed to `origin` (github.com/gautamhardik/AXIOM): `c0d5be0..0ceff63`.
 - **Commits:** `5aa13ed` frontend (top-bar brand, year ring, audit fixes; `crystal.js` removed); `af59fb5` backend hardening, Postgres store, Vercel entrypoint/config, slim-DB build script, tests; `0ceff63` chronicle + archives; this entry in a follow-up commit.
