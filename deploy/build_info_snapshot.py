@@ -5,7 +5,7 @@ and the year ring) can draw from this file, which the CDN serves at once, instea
 The page still asks ``/api/info`` afterwards and uses the live answer (which also says whether a language
 model is configured). ``tests/test_runtime_db.py`` checks that this file matches the live endpoint.
 
-Usage: python deploy/build_info_snapshot.py   (rerun when the data or the starter questions change)
+Usage: python deploy/build_info_snapshot.py   (rerun when the starter questions change; build_runtime_db.py also runs it)
 """
 
 from __future__ import annotations

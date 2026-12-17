@@ -5,6 +5,9 @@ fact tables. At run time the app queries just the tables in KEEP, so the deploye
 (118.6 MB instead of 230 MB, mostly ID indexes). Gzipped it is 55 MB, under Vercel's 100 MB upload cap,
 and unpacks in about half a second on a cold start (the earlier xz copy of the full file took 6.4 s on Vercel).
 
+It also rewrites the start-screen snapshot (``deploy/build_info_snapshot.py``), so one command refreshes
+every file the deployment ships from the data.
+
 Usage: python deploy/build_runtime_db.py   (after ``python -m backend.db.setup``; rerun when the data changes)
 """
 
@@ -51,7 +54,9 @@ def main() -> int:
     part.replace(OUT)
     tmp.unlink()
     print(f"{OUT} {OUT.stat().st_size / 1e6:.1f} MB, tables: {sorted(KEEP)}")
-    return 0
+    import build_info_snapshot  # same folder
+
+    return build_info_snapshot.main()
 
 
 if __name__ == "__main__":

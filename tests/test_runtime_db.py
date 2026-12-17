@@ -107,13 +107,22 @@ print(json.dumps(d, sort_keys=True))
 """
 
 
-@pytest.mark.realdata
-def test_start_screen_snapshot_matches_live_info():
-    """public/assets/data/info.json must equal /api/info (minus the llm flag); rebuild it with deploy/build_info_snapshot.py."""
-    if not FULL.exists():
-        pytest.skip("needs data/olist.db")
-    env = {**os.environ, "DATA_DIR": str(FULL.parent), "AGENT_MODE": "offline", "WARM_UP": "false", "DATABASE_URL": "", "POSTGRES_URL": ""}
+def test_start_screen_snapshot_matches_live_info(tmp_path):
+    """public/assets/data/info.json must equal /api/info (minus the llm flag); rebuild it with deploy/build_runtime_db.py.
+
+    Runs in CI too: without data/olist.db it uses the slim database shipped in the repo, which gives identical
+    answers (test_slim_database_gives_identical_answers).
+    """
+    if FULL.exists():
+        data_dir = FULL.parent
+    elif PACKED.exists():
+        data_dir = tmp_path
+        with gzip.open(PACKED) as f, open(tmp_path / "olist.db", "wb") as g:
+            shutil.copyfileobj(f, g, 1 << 22)
+    else:
+        pytest.skip("needs data/olist.db or deploy/olist.runtime.db.gz")
+    env = {**os.environ, "DATA_DIR": str(data_dir), "AGENT_MODE": "offline", "WARM_UP": "false", "DATABASE_URL": "", "POSTGRES_URL": ""}
     res = subprocess.run([sys.executable, "-c", INFO], cwd=REPO, env=env, capture_output=True, text=True, timeout=300)
     assert res.returncode == 0, res.stderr[-2000:]
     live = json.loads(res.stdout.strip().splitlines()[-1])
-    assert json.loads(SNAPSHOT.read_text(encoding="utf-8")) == live, "stale snapshot: run python deploy/build_info_snapshot.py"
+    assert json.loads(SNAPSHOT.read_text(encoding="utf-8")) == live, "stale snapshot: run python deploy/build_runtime_db.py"

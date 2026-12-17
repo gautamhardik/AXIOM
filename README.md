@@ -72,7 +72,7 @@ The live demo runs on Vercel with a Neon Postgres database: https://axiom-seven-
 - `app.py` is the Vercel entrypoint. On a cold start it unpacks `deploy/olist.runtime.db.gz` into `/tmp` (about 1 s): a slim copy of the database with only the tables the app queries (55 MB, under Vercel's upload limit).
 - `vercel.json` bundles that file with the function; `.vercelignore` keeps the full `data/` folder, tests and docs out of the upload.
 - Set `DATABASE_URL` in the Vercel project to a Postgres URL (Neon's pooled connection string). Without it, conversation turns and pins live in `/tmp` and are lost when an instance is recycled, so follow-up questions can lose their context.
-- Pushes to `master` deploy automatically. If the dataset changes, rebuild the slim copy and commit it:
+- Pushes to `master` deploy automatically. If the dataset changes, rebuild the slim copy and the start-screen snapshot (`public/assets/data/info.json`, which lets the page draw before the server wakes) with one command, then commit both:
 
 ```bash
 python deploy/build_runtime_db.py   # needs data/olist.db

@@ -208,6 +208,14 @@ kaggle datasets download olistbr/brazilian-ecommerce -p data/raw --unzip
 ```
 
 ## 13. Session Log (newest first)
+### S-2026-12-17q — Loose ends that needed no owner input
+- **One rebuild command:** `deploy/build_runtime_db.py` now also runs `build_info_snapshot.py`, so the slim database and `public/assets/data/info.json` are refreshed together (README updated). Rebuild leaves both files byte-identical (gzip `mtime=0`; git saw no change).
+- **CI checks the snapshot:** `test_start_screen_snapshot_matches_live_info` no longer needs `data/olist.db`; without it, it unpacks the committed slim database (proven to answer identically). Verified by hiding `data/` locally: 2 passed, 1 skipped (the full-vs-slim comparison).
+- **`.gitattributes`:** `+*.gz binary`. (I first overwrote the file by mistake; the original two rules were restored before anything was committed.)
+- **Neon:** deleted my test rows: 3 turns (dummy id `0123…cdef`: 2; the browser pane's workspace: 1), 0 pins. Neon now holds 0 turns, 0 pins. Connection string piped, not printed; temp file deleted.
+- **Not fixable without the owner:** LLM key on Vercel; the `.ai/` spec decision; Neon free-tier wake time (paid plan or always-on compute); repo growth of 53 MB per data rebuild (Git LFS would need enabling in GitHub and Vercel settings). Full idle cold start still not measured.
+- **Checks:** pytest 185 passed, 5 skipped; ruff clean. Committed and pushed to `master` on owner request; CI checked.
+
 ### S-2026-12-17p — Start-screen data no longer waits for the server
 - **Problem:** the order count, starter questions, sparklines and year ring came only from `/api/info`, served by the (possibly cold) function.
 - **Change:** `+deploy/build_info_snapshot.py` writes `public/assets/data/info.json` (1,730 bytes): `/api/info` output minus the `llm` flag (server configuration). `public/assets/js/main.js`: `loadSnapshot()` draws from that CDN file first; `loadInfo()` then applies the live answer (status dot, mode pill); `showData()` redraws starters/ring only if the data differs, so nothing replays. `tests/test_runtime_db.py`: snapshot must equal live `/api/info` on the full DB (fails with "run python deploy/build_info_snapshot.py" when stale). `.vercelignore`: `data` → `/data` (the bare rule also dropped `public/assets/data/`, giving a 404 on the first deploy).
