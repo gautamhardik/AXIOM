@@ -66,7 +66,7 @@ export async function startBackground(canvas) {
   }
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: "low-power" });
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: "low-power", failIfMajorPerformanceCaveat: true });
   } catch {
     return; // no WebGL
   }
@@ -87,11 +87,13 @@ export async function startBackground(canvas) {
   const geo = new THREE.PlaneGeometry(2, 2);
   scene.add(new THREE.Mesh(geo, mat));
 
+  const still = prefersReducedMotion();
   const resize = () => {
     const w = window.innerWidth, h = window.innerHeight;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2) * 0.5); // soft image, so half resolution is enough
     renderer.setSize(w, h, false);
     u.r.value.set(w, h);
+    renderer.render(scene, camera); // resizing clears the canvas; redraw now (the still mode has no loop)
   };
   const applyTheme = () => {
     const th = theme();
@@ -103,13 +105,14 @@ export async function startBackground(canvas) {
 
   const target = new THREE.Vector2();
   const onMove = (e) => target.set(e.clientX / window.innerWidth * 2 - 1, e.clientY / window.innerHeight * 2 - 1);
-  const still = prefersReducedMotion();
-  const t0 = performance.now();
   let last = 0;
+  let clock = 0;
   const frame = (now) => {
     if (now - last >= 33) { // ~30 fps is plenty for slow light
+      const dt = Math.min(0.1, (now - (last || now)) / 1000);
       last = now;
-      u.t.value = (now - t0) / 1000;
+      clock += dt;
+      u.t.value = clock;
       u.m.value.lerp(target, 0.04);
       renderer.render(scene, camera);
     }
@@ -117,6 +120,8 @@ export async function startBackground(canvas) {
 
   resize();
   window.addEventListener("resize", resize);
+  canvas.addEventListener("webglcontextlost", (e) => e.preventDefault());
+  canvas.addEventListener("webglcontextrestored", () => renderer.render(scene, camera));
   new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   if (still) {
     u.t.value = 12;

@@ -33,13 +33,20 @@ async function json(res) {
  * Returns when the stream ends. Abort with the given AbortSignal.
  */
 export async function streamAnswer(question, conversationId, handlers, signal) {
-  const res = await fetch("/api/chat/stream", {
-    method: "POST",
-    headers: headers(),
-    body: JSON.stringify({ question, conversation_id: conversationId }),
-    signal,
-  });
-  if (!res.ok || !res.body) await json(res);
+  let res;
+  try {
+    res = await fetch("/api/chat/stream", {
+      method: "POST",
+      headers: headers(),
+      body: JSON.stringify({ question, conversation_id: conversationId }),
+      signal,
+    });
+  } catch (e) {
+    if (e.name === "AbortError") throw e;
+    throw new Error(navigator.onLine === false ? "You are offline. Reconnect and ask again." : "Could not reach the server. Check that it is running, then try again.");
+  }
+  if (!res.ok) await json(res);
+  if (!res.body) throw new Error("The server sent an empty answer. Please try again.");
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
   let buf = "";
@@ -57,16 +64,21 @@ export async function streamAnswer(question, conversationId, handlers, signal) {
     if (event === "done" || event === "error") ended = true;
     handlers[event]?.(payload);
   };
-  for (;;) {
-    const { value, done } = await reader.read();
-    if (done) break;
-    // Normalise the whole buffer so a CRLF split across two chunks is still recognised.
-    buf = (buf + decoder.decode(value, { stream: true })).replace(/\r\n/g, "\n");
-    let i;
-    while ((i = buf.indexOf("\n\n")) !== -1) {
-      dispatch(buf.slice(0, i));
-      buf = buf.slice(i + 2);
+  try {
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      // Normalise the whole buffer so a CRLF split across two chunks is still recognised.
+      buf = (buf + decoder.decode(value, { stream: true })).replace(/\r\n/g, "\n");
+      let i;
+      while ((i = buf.indexOf("\n\n")) !== -1) {
+        dispatch(buf.slice(0, i));
+        buf = buf.slice(i + 2);
+      }
     }
+  } catch (e) {
+    reader.cancel().catch(() => {}); // a handler failed or the network dropped: stop the server stream too
+    throw e;
   }
   if (buf.trim()) dispatch(buf);
   if (!ended) handlers.error?.({ message: "The connection closed before the answer finished." });

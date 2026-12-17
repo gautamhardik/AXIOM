@@ -4,7 +4,7 @@ import { api, streamAnswer } from "./api.js";
 import { createBoard } from "./board.js";
 import { destroyWithin, rethemeAll } from "./charts.js";
 import { startBackground } from "./bg.js";
-import { startCrystal, stopCrystal } from "./crystal.js";
+import { previewRing, setRingData, startRing, stopRing } from "./ring.js";
 import { plainText } from "./markdown.js";
 import { answerCard, userMessage } from "./message.js";
 import { createPalette } from "./palette.js";
@@ -27,8 +27,9 @@ let stickToBottom = true;
 function toast(message, isError = false) {
   const t = h("div", { class: `toast${isError ? " err" : ""}` }, icon(isError ? "info" : "check"), message);
   $("#toasts").append(t);
-  setTimeout(() => { t.style.opacity = "0"; t.style.transition = "opacity .3s"; }, 2600);
-  setTimeout(() => t.remove(), 3000);
+  const life = isError ? 6000 : 2800; // errors stay long enough to read
+  setTimeout(() => t.classList.add("out"), life);
+  setTimeout(() => t.remove(), life + 350);
 }
 
 const board = createBoard({ toast, onAsk: (q) => ask(q) });
@@ -82,6 +83,7 @@ function groupLabel(ts) {
   return "Older";
 }
 
+const seenConvs = new Set();
 function renderSidebar() {
   const term = els.search.value.trim().toLowerCase();
   const convs = store.all().filter((c) => c.turns.length && (!term || c.title.toLowerCase().includes(term) || c.turns.some((t) => t.question.toLowerCase().includes(term))));
@@ -95,7 +97,8 @@ function renderSidebar() {
     const g = groupLabel(c.updatedAt);
     if (g !== group) { group = g; els.list.append(h("div", { class: "conv-group" }, g)); }
     const openIt = () => { openConversation(c.id); closeSidebar(); };
-    const item = h("div", { class: "conv-item", "aria-current": String(c.id === currentId), title: c.title },
+    // only a chat that is new to the list slides in; search and re-renders leave the others still
+    const item = h("div", { class: `conv-item${seenConvs.has(c.id) ? " still" : ""}`, "aria-current": String(c.id === currentId), title: c.title },
       h("button", { class: "label", type: "button", "aria-current": String(c.id === currentId), onclick: openIt }, c.title),
       h("button", { class: "conv-del", type: "button", "aria-label": `Delete “${c.title}”`, onclick: (e) => {
         e.stopPropagation();
@@ -105,6 +108,7 @@ function renderSidebar() {
       } }, icon("trash")));
     item.addEventListener("click", (e) => { if (e.target === item) openIt(); });
     els.list.append(item);
+    seenConvs.add(c.id);
   }
 }
 
@@ -193,8 +197,10 @@ function showHero(show) {
   }
   if (show) {
     els.thread.scrollTo({ top: 0, behavior: "instant" });
-    startCrystal($("#crystal"));
-  } else stopCrystal();
+    startRing($("#ring"));
+    previewRing(els.input.value);
+  } else stopRing();
+  syncLatest();
 }
 
 function clearThread() {
@@ -206,9 +212,15 @@ function newChat() {
   abort();
   const c = store.create();
   currentId = c.id;
-  clearThread();
-  els.title.textContent = "New chat";
-  showHero(true);
+  const reset = () => {
+    if (currentId !== c.id) return; // another chat was opened before a late transition frame
+    clearThread();
+    els.title.textContent = "New chat";
+    showHero(true);
+  };
+  // leaving a chat: the question box glides back up to the start screen
+  if (els.hero.hidden && els.messages.childElementCount) transition(reset, "vt-ask");
+  else reset();
   renderSidebar();
   closeSidebar(); // phones: the drawer gets out of the way
   els.input.focus({ preventScroll: true });
@@ -231,7 +243,7 @@ function openConversation(id) {
     else card.error(t.error || "This answer was not saved.");
   }
   renderSidebar();
-  if (c.turns.length) requestAnimationFrame(() => { if (currentId === id) els.thread.scrollTop = els.thread.scrollHeight; });
+  if (c.turns.length) requestAnimationFrame(() => { if (currentId === id) els.thread.scrollTo({ top: els.thread.scrollHeight, behavior: "instant" }); });
 }
 
 function cardOpts(question) {
@@ -245,16 +257,27 @@ function cardOpts(question) {
 }
 
 function scrollToBottom(force = false) {
-  if (force || stickToBottom) els.thread.scrollTop = els.thread.scrollHeight;
+  // instant: a smooth scroll would report "far from the bottom" on its way and switch the following off
+  if (force || stickToBottom) els.thread.scrollTo({ top: els.thread.scrollHeight, behavior: "instant" });
 }
 function showFromTop(el) {
   stickToBottom = false;
   const top = el.getBoundingClientRect().top - els.thread.getBoundingClientRect().top + els.thread.scrollTop - 16;
   els.thread.scrollTo({ top: Math.max(0, top) });
 }
+// A round button above the question box brings the newest message back into view.
+const latestBtn = $("#to-latest");
+function syncLatest() {
+  const away = els.hero.hidden && els.thread.scrollHeight - els.thread.scrollTop - els.thread.clientHeight > 240;
+  latestBtn.classList.toggle("on", away);
+  latestBtn.tabIndex = away ? 0 : -1;
+}
 els.thread.addEventListener("scroll", () => {
   stickToBottom = els.thread.scrollHeight - els.thread.scrollTop - els.thread.clientHeight < 120;
+  syncLatest();
 }, { passive: true });
+latestBtn.addEventListener("click", () => { els.thread.scrollTo({ top: els.thread.scrollHeight }); els.input.focus({ preventScroll: true }); });
+new ResizeObserver(() => { $("#main").style.setProperty("--dock-h", `${$("#dock").offsetHeight}px`); syncLatest(); }).observe($("#dock"));
 
 function setBusy(controller) {
   busy = controller;
@@ -290,11 +313,12 @@ async function ask(raw) {
 
   let final = null;
   let failed = null;
+  let partial = false; // numbers, chart and table arrived, even if the wording did not finish
   try {
     await streamAnswer(question, convId, {
       stage: (d) => { card.stage(d.label); scrollToBottom(); },
       // once the answer arrives, show it from its start (the question above it) and stop following the bottom
-      result: (d) => { card.result(d); showFromTop(qEl); },
+      result: (d) => { card.result(d); partial = true; showFromTop(qEl); },
       delta: (d) => card.delta(d.text),
       replace: (d) => card.replace(d.text),
       done: (d) => { card.done(d); final = d; },
@@ -303,10 +327,13 @@ async function ask(raw) {
   } catch (e) {
     if (e.name === "AbortError") {
       failed = "Stopped.";
-      card.error("Stopped. Ask again whenever you're ready.");
+      if (partial) { card.done({}); failed = null; final = card.payload; } // keep what was already computed
+      else card.error("Stopped. Ask again whenever you're ready.");
     } else {
       failed = e.status === 429 ? "Too many questions in a short time. Please wait a few seconds." : (e.message || "Network error. Check that the server is running.");
       card.error(failed);
+      // nothing was answered: give the question back so it is not lost
+      if (currentId === convId && !els.input.value) { els.input.value = question; autosize(); }
     }
   } finally {
     setBusy(null);
@@ -332,7 +359,9 @@ function autosize() {
   if (!busy) els.send.disabled = !els.input.value.trim();
 }
 
-els.input.addEventListener("input", autosize);
+// While a question is typed on the start screen, the year ring lights the months it covers.
+els.input.addEventListener("input", () => { autosize(); if (!els.hero.hidden) previewRing(els.input.value); });
+
 els.input.addEventListener("keydown", (e) => {
   if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
     e.preventDefault();
@@ -380,25 +409,14 @@ function sparkline(values) {
   return svg;
 }
 
-// Cards lean towards the pointer, with a light sheen where it rests.
-function tilt(e) {
-  if (e.pointerType !== "mouse" || prefersReducedMotion()) return;
-  const el = e.currentTarget, r = el.getBoundingClientRect();
-  const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
-  el.style.setProperty("--rx", `${((0.5 - py) * 8).toFixed(2)}deg`);
-  el.style.setProperty("--ry", `${((px - 0.5) * 10).toFixed(2)}deg`);
-  el.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`);
-  el.style.setProperty("--my", `${(py * 100).toFixed(1)}%`);
-}
-function untilt(e) {
-  for (const p of ["--rx", "--ry"]) e.currentTarget.style.removeProperty(p);
-}
-
 function renderStarters() {
   $("#starter-grid").replaceChildren(...starters.slice(0, 4).map((s, i) => {
     const [, key, caption, ico] = SERIES.find(([re]) => re.test(s.query));
     const values = trends[key];
-    return h("button", { class: "starter", type: "button", style: `--i:${i}`, onclick: () => ask(s.query), onpointermove: tilt, onpointerleave: untilt },
+    return h("button", { class: "starter", type: "button", style: `--i:${i}`, onclick: () => ask(s.query),
+      // pointing at an example shows on the ring which months it would cover
+      onpointerenter: () => previewRing(s.query), onpointerleave: () => previewRing(els.input.value),
+      onfocus: () => previewRing(s.query), onblur: () => previewRing(els.input.value) },
       h("span", { class: "ic" }, icon(ico)),
       h("span", { class: "t" }, s.label),
       h("span", { class: "q" }, s.query),
@@ -407,12 +425,14 @@ function renderStarters() {
   }));
 }
 
+let infoRetry = null;
 async function loadInfo() {
   try {
     const info = await api.info();
     starters = info.starters || [];
     trends = info.trends || {};
     renderStarters();
+    setRingData(trends);
     const d = info.dataset || {};
     if (d.total_orders) {
       $("#hero-sub").textContent = `Instant answers from ${fmt(d.total_orders, "count")} Brazilian marketplace orders, with the chart, the table and the exact SQL behind every number.`;
@@ -426,6 +446,8 @@ async function loadInfo() {
   } catch {
     $("#dataset-sub").textContent = "Server unreachable";
     $("#status-dot").className = "dot bad";
+    clearTimeout(infoRetry);
+    infoRetry = setTimeout(loadInfo, 8000); // keep trying quietly until the server answers
   }
 }
 
@@ -515,6 +537,8 @@ document.addEventListener("keydown", (e) => {
 });
 
 $("#new-chat").addEventListener("click", newChat);
+// The brand in the top bar goes home (a new chat) without reloading the page.
+$("#brand").addEventListener("click", (e) => { if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); newChat(); } });
 $("#open-board").addEventListener("click", () => { closeSidebar(); board.open(); });
 $("#open-board-top").addEventListener("click", () => board.open());
 $("#open-palette").addEventListener("click", () => palette.open());
@@ -525,11 +549,13 @@ $("#sidebar-close").addEventListener("click", closeSidebar);
 els.scrim.addEventListener("click", closeSidebar);
 els.search.addEventListener("input", renderSidebar);
 store.onChange(() => renderSidebar());
-window.addEventListener("online", () => { $("#status-dot").className = "dot ok"; });
+window.addEventListener("online", () => { $("#status-dot").className = "dot ok"; $("#dataset-sub").textContent = "Reconnecting…"; loadInfo(); board.load(); });
+store.onTrim(({ removed, saved }) => toast(saved ? `Browser storage is full: the ${removed} oldest chat${removed === 1 ? " was" : "s were"} removed to make room.` : "Browser storage is full: this chat could not be saved.", true));
 window.addEventListener("offline", () => { $("#status-dot").className = "dot bad"; $("#dataset-sub").textContent = "You are offline"; });
 
 // ------------------------------------------------------------------ boot
 function boot() {
+  document.documentElement.classList.remove("booting");
   for (const k of document.querySelectorAll(".kbd")) if (k.textContent.startsWith("⌘")) k.textContent = k.textContent.replace("⌘", modKey);
   syncSidebarInert();
   startBackground($("#bg"));

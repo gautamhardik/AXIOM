@@ -71,7 +71,7 @@ export function createBoard({ toast, onAsk }) {
           drawer.focus(); // the focused button is gone; keep focus inside the drawer
         } }, icon("trash"))));
     el.refresh = refresh;
-    if (p.chart) requestAnimationFrame(() => renderChart(canvas, p.chart, { compact: true }));
+    if (p.chart) requestAnimationFrame(() => { if (canvas.isConnected) renderChart(canvas, p.chart, { compact: true }); });
     return el;
   }
 
@@ -128,15 +128,24 @@ export function createBoard({ toast, onAsk }) {
       const r = await api.pin({ question: payload.question, title: payload.title || payload.question, plan: payload.plan });
       toast(r.created ? "Pinned to board" : "Already on the board, updated");
       await load();
+      return true;
     } catch (e) {
       toast(e.message, true);
+      return false;
     }
   }
 
   $("#board-close").addEventListener("click", close);
   scrim.addEventListener("click", close);
-  $("#board-refresh").addEventListener("click", async () => {
-    for (const el of grid.querySelectorAll(".pin")) await el.refresh?.();
+  $("#board-refresh").addEventListener("click", async (e) => {
+    const btn = e.currentTarget;
+    if (btn.disabled) return;
+    btn.disabled = true; btn.classList.add("working");
+    try {
+      for (const el of grid.querySelectorAll(".pin")) await el.refresh?.();
+    } finally {
+      btn.disabled = false; btn.classList.remove("working");
+    }
   });
   $("#board-clear").addEventListener("click", async () => {
     if (!pins.length || !confirm("Remove all pinned answers?")) return;

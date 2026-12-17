@@ -36,7 +36,7 @@ function tableNode(table) {
   let sortKey = null;
   let dir = 1;
   const draw = () => {
-    tbody.replaceChildren(...rows.map((r) => h("tr", {}, cols.map((c) => h("td", { class: isNumericUnit(c.unit) ? "num" : "" }, fmt(r[c.key], c.unit))))));
+    tbody.replaceChildren(...rows.map((r, i) => h("tr", { style: `--r:${i}` }, cols.map((c) => h("td", { class: isNumericUnit(c.unit) ? "num" : "" }, fmt(r[c.key], c.unit))))));
   };
   const ths = cols.map((c) => {
     const th = h("th", { scope: "col", class: isNumericUnit(c.unit) ? "num" : "", tabindex: "0", "aria-sort": "none" }, c.label);
@@ -67,7 +67,7 @@ function tableNode(table) {
 }
 
 function kpiNode(k, instant = false) {
-  const v = h("div", { class: "k-value" });
+  const v = h("div", { class: "k-value", title: k.display });
   const cls = k.unit === "pct_signed" ? (k.value > 0 ? "pos" : k.value < 0 ? "neg" : "") : "";
   const el = h("div", { class: `kpi ${cls}` }, h("div", { class: "k-label", title: k.label }, k.label), v, k.hint ? h("div", { class: "k-hint" }, k.hint) : null);
   const animatable = typeof k.value === "number" && ["brl", "count", "pct", "pct_signed"].includes(k.unit) && Math.abs(k.value) >= 1;
@@ -116,7 +116,7 @@ export function answerCard(opts) {
       icon("shield"), llm ? "Numbers checked against SQL" : "SQL verified");
   }
 
-  function renderViz(p) {
+  function renderViz(p, instant = false) {
     if (!p.chart && !p.table && !p.sql) return null;
     const viz = h("div", { class: "viz" });
     const tabs = h("div", { class: "tabs", role: "tablist", "aria-label": "Result view" });
@@ -140,13 +140,41 @@ export function answerCard(opts) {
       addTab("sql", "SQL", "code", h("div", { class: "panel" }, sqlNode(p.sql),
         defs.length ? h("div", { class: "defs" }, defs.map(([k, v]) => h("div", {}, h("b", {}, k), ": ", v))) : null));
     }
+    const ink = h("span", { class: "tab-ink snap", "aria-hidden": "true" });
+    const moveInk = (tab, snap = false) => {
+      if (!tab.offsetWidth) return; // not laid out yet (card still detached)
+      tabs.classList.add("inked");
+      ink.classList.toggle("snap", snap);
+      ink.style.width = `${tab.offsetWidth}px`;
+      ink.style.transform = `translateX(${tab.offsetLeft}px)`;
+    };
+    let inkPlaced = false;
     const select = (id) => {
       panels.forEach((x) => {
         const on = x.id === id;
         x.tab.setAttribute("aria-selected", String(on));
+        x.tab.tabIndex = on ? 0 : -1;
         x.panel.classList.toggle("on", on);
+        if (on) { moveInk(x.tab, !inkPlaced); inkPlaced = inkPlaced || !!x.tab.offsetWidth; }
       });
-      if (id === "chart" && canvas && !canvas.dataset.drawn) { canvas.dataset.drawn = "1"; renderChart(canvas, p.chart); }
+      if (id === "chart" && canvas && !canvas.dataset.drawn) {
+        canvas.dataset.drawn = "1";
+        const drawChart = () => {
+          try {
+            if (!renderChart(canvas, p.chart, { still: instant })) throw new Error("no chart library");
+          } catch {
+            canvas.replaceWith(h("p", { class: "chart-missing" }, "The chart could not be drawn. The Table tab has every value."));
+          }
+        };
+        if (!instant || !("IntersectionObserver" in window)) drawChart();
+        else {
+          // history: a chart is only drawn (without animation) once it comes near the screen
+          const io = new IntersectionObserver((entries) => {
+            if (entries.some((en) => en.isIntersecting)) { io.disconnect(); if (canvas.isConnected) drawChart(); }
+          }, { rootMargin: "300px" });
+          io.observe(canvas);
+        }
+      }
     };
 
     const btn = (ico, label, fn) => h("button", { class: "icon-btn", type: "button", title: label, "aria-label": label, onclick: fn }, icon(ico));
@@ -157,11 +185,23 @@ export function answerCard(opts) {
     if (p.table) actions.append(btn("csv", "Download table as CSV", () => download(`${slug(p.title)}.csv`, new Blob([toCsv(p.table.columns, p.table.rows)], { type: "text/csv" }))));
     if (p.sql) actions.append(btn("copy", "Copy SQL", async () => { await copyText(p.sql); opts.toast?.("SQL copied"); }));
     if (p.plan) {
-      const pin = btn("pin", "Pin to board", async () => { pin.classList.add("on"); await opts.onPin?.(p); });
+      const pin = btn("pin", "Pin to board", async () => { pin.classList.add("on"); if ((await opts.onPin?.(p)) === false) pin.classList.remove("on"); });
       actions.append(pin);
     }
+    tabs.append(ink);
+    // arrow keys move between the result views, as in any tab list
+    tabs.addEventListener("keydown", (e) => {
+      const i = panels.findIndex((x) => x.tab === document.activeElement);
+      const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+      if (i < 0 || !step) return;
+      e.preventDefault();
+      const next = panels[(i + step + panels.length) % panels.length];
+      select(next.id); next.tab.focus();
+    });
+    // the highlight is measured from the tab, so keep it in place when the card is laid out or resized
+    new ResizeObserver(() => { const cur = panels.find((x) => x.tab.getAttribute("aria-selected") === "true"); if (cur) { moveInk(cur.tab, true); inkPlaced = true; } }).observe(tabs);
     viz.append(h("div", { class: "viz-bar" }, tabs, actions), ...panels.map((x) => x.panel));
-    if (p.timing?.query_ms !== undefined) viz.append(h("div", { class: "chart-foot" }, h("span", {}, `${p.table?.total_rows ?? 0} rows in ${p.timing.query_ms} ms`), h("span", {}, p.plan?.tool || "")));
+    if (p.timing?.query_ms !== undefined) viz.append(h("div", { class: "chart-foot" }, h("span", {}, (() => { const n = p.table?.total_rows; const rows = n === undefined ? "Result" : `${n} row${n === 1 ? "" : "s"}`; return p.timing.query_ms < 1 ? `${rows}, served from memory` : `${rows} in ${p.timing.query_ms} ms`; })()), h("span", {}, p.plan?.tool || "")));
     queueMicrotask(() => select(panels[0].id));
     return viz;
   }
@@ -169,7 +209,7 @@ export function answerCard(opts) {
   function renderRest(p, instant = false) {
     const nodes = [];
     if (p.kpis?.length) nodes.push(h("div", { class: "kpis" }, p.kpis.slice(0, 6).map((k) => kpiNode(k, instant))));
-    const viz = renderViz(p);
+    const viz = renderViz(p, instant);
     if (viz) nodes.push(viz);
     if (p.notes?.length) nodes.push(h("div", { class: "notes", role: "note" }, icon("info"), h("ul", {}, p.notes.map((n) => h("li", {}, n)))));
     if (p.suggestions?.length) {

@@ -11,9 +11,9 @@ function css(name) {
 
 function theme() {
   return {
-    text: css("--ink"), muted: css("--ink-3"), soft: css("--ink-2"), neutral: css("--neutral"), line: css("--rule"), panel: css("--surface"),
+    text: css("--ink"), muted: css("--ink-3"), soft: css("--ink-2"), neutral: css("--neutral"), line: css("--line"), panel: css("--surface"),
     series: ["--series-1", "--series-2", "--series-3", "--series-4", "--series-5"].map(css),
-    font: css("--font-ui") || "system-ui",
+    font: css("--font") || "system-ui",
   };
 }
 
@@ -38,11 +38,19 @@ function axis(t, unit, extra = {}) {
   };
 }
 
-function baseOptions(t, compact) {
+function baseOptions(t, compact, count = 0) {
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // First draw only: bars and points arrive one after another (about 0.6 s across the chart), then updates are immediate.
+  const stepMs = count > 1 ? Math.min(55, 600 / count) : 0;
+  let drawn = false;
   return {
     responsive: true,
     maintainAspectRatio: false,
-    animation: { duration: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 700, easing: "easeOutQuart" },
+    animation: {
+      duration: reduced ? 0 : 750, easing: "easeOutQuart",
+      onComplete: () => { drawn = true; },
+      delay: (c) => (!reduced && !drawn && c.type === "data" && c.mode === "default" ? c.dataIndex * stepMs + c.datasetIndex * 90 : 0),
+    },
     interaction: { mode: "index", intersect: false },
     layout: { padding: compact ? 2 : 6 },
     plugins: {
@@ -65,7 +73,7 @@ function gradient(ctx, area, color) {
 
 export function buildConfig(spec, { compact = false } = {}) {
   const t = theme();
-  const opts = baseOptions(t, compact);
+  const opts = baseOptions(t, compact, spec.type === "scatter" ? 0 : (spec.labels || []).length);
   const series = spec.series || [];
   const colors = t.series; // fixed order, validated for colour-vision deficiency in both themes
 
@@ -224,7 +232,7 @@ export function chartImage(canvas) {
   out.width = canvas.width;
   out.height = canvas.height;
   const ctx = out.getContext("2d");
-  ctx.fillStyle = css("--panel") || "#fff";
+  ctx.fillStyle = css("--surface") || "#fff";
   ctx.fillRect(0, 0, out.width, out.height);
   ctx.drawImage(canvas, 0, 0);
   return out.toDataURL("image/png");

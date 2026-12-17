@@ -49,6 +49,7 @@ function load() {
 
 let convs = load();
 const listeners = new Set();
+const trimListeners = new Set();
 
 // Another tab changed the history: reload it instead of overwriting it on our next save.
 window.addEventListener("storage", (e) => {
@@ -61,9 +62,16 @@ function save() {
   try {
     localStorage.setItem(KEY, JSON.stringify(convs));
   } catch {
-    // Quota exceeded: drop the oldest conversations and retry once.
-    convs = convs.slice(0, Math.max(5, Math.floor(convs.length / 2)));
-    try { localStorage.setItem(KEY, JSON.stringify(convs)); } catch { /* give up silently */ }
+    // Storage is full: let go of the least recently used chats, a few at a time, until the rest fits.
+    const before = convs.length;
+    let kept = [...convs].sort((a, b) => b.updatedAt - a.updatedAt);
+    let saved = false;
+    while (kept.length > 1 && !saved) {
+      kept = kept.slice(0, Math.max(1, kept.length - Math.max(1, Math.ceil(kept.length / 5))));
+      try { localStorage.setItem(KEY, JSON.stringify(kept)); saved = true; } catch { /* still too large */ }
+    }
+    convs = kept;
+    trimListeners.forEach((fn) => fn({ removed: before - kept.length, saved }));
   }
   listeners.forEach((fn) => fn(convs));
 }
@@ -72,11 +80,18 @@ function slim(payload) {
   if (!payload) return payload;
   const p = { ...payload };
   if (p.table?.rows?.length > MAX_ROWS) p.table = { ...p.table, rows: p.table.rows.slice(0, MAX_ROWS) };
+  // scatter charts can carry thousands of points; history keeps a sample that still shows the shape
+  if (p.chart?.points?.length > 400) {
+    const step = Math.ceil(p.chart.points.length / 400);
+    p.chart = { ...p.chart, points: p.chart.points.filter((_, i) => i % step === 0) };
+  }
   return p;
 }
 
 export const store = {
   onChange(fn) { listeners.add(fn); },
+  /** Called with { removed, saved } when old chats had to be dropped because browser storage was full. */
+  onTrim(fn) { trimListeners.add(fn); },
   all() { return [...convs].sort((a, b) => b.updatedAt - a.updatedAt); },
   get(id) { return convs.find((c) => c.id === id) || null; },
   create() {
@@ -88,8 +103,8 @@ export const store = {
     }
     const c = { id: uid().replace(/[^A-Za-z0-9-]/g, "").slice(0, 32), title: "New analysis", createdAt: Date.now(), updatedAt: Date.now(), turns: [] };
     convs.unshift(c);
-    const withTurns = convs.filter((x) => x.turns.length || x === c);
-    convs = withTurns.slice(0, MAX_CONVS);
+    const withTurns = convs.filter((x) => x.turns.length || x === c).sort((a, b) => b.updatedAt - a.updatedAt);
+    convs = withTurns.slice(0, MAX_CONVS); // the least recently used chat makes room
     save();
     return c;
   },

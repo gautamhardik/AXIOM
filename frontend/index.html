@@ -9,6 +9,7 @@
   <link rel="icon" href="/assets/img/mark.svg?v=4" type="image/svg+xml">
   <link rel="preload" href="/assets/fonts/outfit-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/css/app.css">
+  <link rel="modulepreload" href="/assets/js/main.js">
   <script src="/assets/js/theme.js"></script>
 </head>
 <body>
@@ -19,10 +20,7 @@
     <!-- Sidebar -->
     <aside class="sidebar" id="sidebar" aria-label="Conversations">
       <div class="sidebar-head">
-        <a class="brand" href="/" aria-label="Axiom home">
-          <span class="brand-mark" aria-hidden="true"><svg class="i"><use href="#i-logo"/></svg></span>
-          <span class="brand-word">Axiom</span>
-        </a>
+        <span class="side-label">Chats</span>
         <button class="icon-btn side-toggle only-desktop" id="sidebar-collapse" aria-label="Collapse sidebar" aria-controls="sidebar" aria-expanded="true" data-tip="Collapse sidebar (Ctrl B)">
           <svg class="i"><use href="#i-sidebar"/></svg>
         </button>
@@ -31,7 +29,7 @@
         </button>
       </div>
 
-      <button class="btn btn-primary btn-new" id="new-chat" data-tip="New chat">
+      <button class="btn btn-primary btn-new" id="new-chat" data-tip="New chat" aria-label="New chat">
         <svg class="i"><use href="#i-plus"/></svg><span>New chat</span>
         <kbd class="kbd">⌘ J</kbd>
       </button>
@@ -44,10 +42,10 @@
       <nav class="conv-list" id="conv-list" aria-label="Chat history"></nav>
 
       <div class="sidebar-foot">
-        <button class="nav-item" id="open-board" data-tip="Board">
+        <button class="nav-item" id="open-board" data-tip="Board" aria-label="Board">
           <svg class="i"><use href="#i-pin"/></svg><span>Board</span><span class="count" id="board-count" hidden>0</span>
         </button>
-        <button class="nav-item" id="open-palette" data-tip="Command menu">
+        <button class="nav-item" id="open-palette" data-tip="Command menu" aria-label="Command menu">
           <svg class="i"><use href="#i-command"/></svg><span>Command menu</span><kbd class="kbd">⌘ K</kbd>
         </button>
         <button class="nav-item" id="toggle-theme" aria-label="Toggle colour theme" data-tip="Theme">
@@ -69,6 +67,17 @@
     <main class="main" id="main">
       <header class="topbar">
         <button class="icon-btn only-mobile" id="sidebar-open" aria-label="Open sidebar"><svg class="i"><use href="#i-menu"/></svg></button>
+        <a class="brand-lock" id="brand" href="/" aria-label="Axiom, start a new chat">
+          <span class="brand-gem">
+            <svg class="brand-svg" viewBox="0 0 64 64" aria-hidden="true">
+              <g class="facets"><polygon points="32,32 32,4 56,18" fill="#d6fbff"/><polygon points="32,32 56,18 56,46" fill="#8fe3e6"/><polygon points="32,32 56,46 32,60" fill="#22a3a8"/><polygon points="32,32 32,60 8,46" fill="#0b6870"/><polygon points="32,32 8,46 8,18" fill="#2bb3a0"/><polygon points="32,32 8,18 32,4" fill="#a5f3fc"/></g>
+              <g class="glints" fill="#fff"><polygon class="g1" points="32,32 32,4 56,18"/><polygon class="g2" points="32,32 56,18 56,46"/><polygon class="g3" points="32,32 56,46 32,60"/><polygon class="g4" points="32,32 32,60 8,46"/><polygon class="g5" points="32,32 8,46 8,18"/><polygon class="g6" points="32,32 8,18 32,4"/></g>
+              <polygon class="edge" points="32,4 56,18 56,46 32,60 8,46 8,18" fill="none"/>
+            </svg>
+          </span>
+          <span class="brand-name">Axiom</span>
+        </a>
+        <span class="topbar-sep" aria-hidden="true"></span>
         <span class="mode-pill" id="mode-pill" hidden></span>
         <h1 class="conv-title" id="conv-title">New chat</h1>
         <div class="topbar-actions">
@@ -82,8 +91,7 @@
         <!-- Start screen -->
         <div class="hero" id="hero">
           <div class="hero-inner">
-            <div class="crystal-wrap" aria-hidden="true"><canvas class="crystal" id="crystal"></canvas></div>
-            <p class="badge"><em>Live</em><span>Charts, tables and SQL in every answer</span></p>
+            <figure class="ring-wrap" id="ring-wrap"><canvas class="ring" id="ring" aria-hidden="true"></canvas><figcaption class="ring-cap"></figcaption></figure>
             <h2 class="hero-title">Ask. See. Understand.</h2>
             <p class="hero-sub" id="hero-sub">Instant answers from 99,441 Brazilian marketplace orders, with the chart, the table and the exact SQL behind every number.</p>
             <div class="hero-slot" id="hero-slot"></div>
@@ -92,6 +100,8 @@
         </div>
         <ol class="messages" id="messages"></ol>
       </section>
+
+      <button class="to-latest" id="to-latest" type="button" aria-label="Jump to the latest message" tabindex="-1"><svg class="i"><use href="#i-arrow-up"/></svg></button>
 
       <footer class="composer-wrap" id="dock">
         <form class="composer" id="composer" autocomplete="off">
