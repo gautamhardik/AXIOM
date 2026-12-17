@@ -208,6 +208,12 @@ kaggle datasets download olistbr/brazilian-ecommerce -p data/raw --unzip
 ```
 
 ## 13. Session Log (newest first)
+### S-2026-12-17r — README rewritten as the repo's front page
+- **Owner request:** make the README visually polished.
+- **Media (`+docs/media/`, 1.9 MB total, WebP):** `banner.webp` (rendered from HTML with the app's mark and Outfit font); `preview.webp` (animated, 11 s, 960 px, 1.4 MB, cut from the owner's launch video: hook + "Ask why" chapter); six screenshots of the live site via headless Chrome (start screen dark/light, May vs April 2018 drivers, top categories Nov 2017, SQL tab, phone 390 px).
+- **`~README.md`:** centred banner, tagline, live-demo button, badges (CI status, Python 3.11–3.13, FastAPI SQLite|Postgres, MCP 12 tools, MIT), quick links, animated preview; "Why Axiom" three-column pillars; captioned screenshot gallery; "What it can answer" table; quick start; Mermaid flow diagram + data model/definitions/tools/LLM safety; Vercel deploy table; configuration in a collapsible block; API; tests table (now includes `test_store.py`, `test_runtime_db.py`); layout (adds `core/`, `deploy/`, `app.py`); limitations; credits (adds psycopg). Removed the stale "Previous version" demo link.
+- **Checks:** every factual claim checked against code (15 s deadline and 4-query semaphore in `backend/tools/common.py`, routes, Pearson/Spearman, MCP server path); all local image/file links resolve; all section anchors exist; rendered with GitHub's Markdown API (`mode=markdown`) + Mermaid 11 in headless Chrome: badges on one row, diagram renders, no console errors. Committed and pushed to `master` on owner request.
+
 ### S-2026-12-17q — Loose ends that needed no owner input
 - **One rebuild command:** `deploy/build_runtime_db.py` now also runs `build_info_snapshot.py`, so the slim database and `public/assets/data/info.json` are refreshed together (README updated). Rebuild leaves both files byte-identical (gzip `mtime=0`; git saw no change).
 - **CI checks the snapshot:** `test_start_screen_snapshot_matches_live_info` no longer needs `data/olist.db`; without it, it unpacks the committed slim database (proven to answer identically). Verified by hiding `data/` locally: 2 passed, 1 skipped (the full-vs-slim comparison).
