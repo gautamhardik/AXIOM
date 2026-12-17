@@ -67,8 +67,7 @@ data/app.db*
 .vercel
 .env*
 
-# Built by deploy/build_runtime_db.py; deployed from disk, not tracked
-deploy/*.gz
+# Intermediate files of deploy/build_runtime_db.py (its output, deploy/olist.runtime.db.gz, is tracked: Vercel builds from git)
 deploy/*.db
 deploy/*.tmp
 deploy/*.part

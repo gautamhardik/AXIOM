@@ -208,6 +208,11 @@ kaggle datasets download olistbr/brazilian-ecommerce -p data/raw --unzip
 ```
 
 ## 13. Session Log (newest first)
+### S-2026-12-17n — Live site broken by git deploys; restored
+- **Found during an owner-requested check:** `/api/health` → `degraded`, `database: FileNotFoundError`. Cause: the Vercel project **is** connected to the GitHub repo (git alias `axiom-git-master-hahardik.vercel.app`; S-2026-12-17l said it was not — wrong). The pushes to `master` (merge `6b778fa`, `fa8d140`) built production from git, where `deploy/olist.runtime.db.gz` is ignored, so the app had no analytics database.
+- **Restore:** `vercel rollback` refused (Hobby plan: only one step back, 402). Redeployed from local disk (`vercel deploy --prod`, deployment `axiom-qmxfvaxku`) → health ok, store postgres ok.
+- **Owner decisions and fixes:** commit the slim database so git deploys are self-contained (`deploy/olist.runtime.db.gz`, 53 MB, now tracked; `.gitignore` keeps only the build's intermediate files out); README gains a "Deploy on Vercel" section and a `DATABASE_URL` row; `+LICENSE` (MIT, Hardik Gautam, matching `pyproject.toml`); GitHub repo homepage changed to https://axiom-seven-lovat.vercel.app (was `axiom-hahardik.vercel.app`, behind Vercel Authentication).
+
 ### S-2026-12-17m — PR #1 merged into master
 - **Owner request:** "merge it". https://github.com/gautamhardik/AXIOM/pull/1 (`overhaul` → `master`; title and description updated earlier today to cover the deployment work) merged with a merge commit at 2026-12-17T09:45:53Z, merge commit `6b778fa`, head `dccafde`. Checks before merge: tests on Python 3.11/3.12/3.13, docker, Vercel all passed; CodeRabbit skipped. Branch `overhaul` kept. Local `master` fast-forwarded to `origin/master`.
 - Committed to `master` on owner request ("Commit to master").
@@ -216,7 +221,7 @@ kaggle datasets download olistbr/brazilian-ecommerce -p data/raw --unzip
 - **Owner request:** "commit and push it". Branch `overhaul`, pushed to `origin` (github.com/gautamhardik/AXIOM): `c0d5be0..0ceff63`.
 - **Commits:** `5aa13ed` frontend (top-bar brand, year ring, audit fixes; `crystal.js` removed); `af59fb5` backend hardening, Postgres store, Vercel entrypoint/config, slim-DB build script, tests; `0ceff63` chronicle + archives; this entry in a follow-up commit.
 - **Kept out of git:** `deploy/*.gz` (built 53 MB database; rebuild with `python deploy/build_runtime_db.py` before `vercel deploy`), `.vercel/`, `.env.local` (`.gitignore`). Diff scanned for connection strings and keys before committing: none.
-- **Note:** the Vercel project is not connected to the GitHub repo; deploys run from local disk with `vercel deploy --prod`.
+- **Note (corrected in 17n):** the Vercel project IS connected to the GitHub repo; pushes to `master` deploy production.
 
 ### S-2026-12-17k — Faster cold start on Vercel
 - **Measured first (Vercel logs, timing print added to `app.py`):** first request after a deploy 9.0 s; of that, unpacking the xz copy of the full 230 MB database took 6.4 s, imports 0.6 s.

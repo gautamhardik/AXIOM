@@ -63,6 +63,22 @@ Copy `.env.example` to `.env`. Every setting is optional.
 | `CORS_ORIGINS` | empty | extra origins allowed to call the API (empty = same origin only) |
 | `TRUST_PROXY_HEADERS` | `false` | read the client IP from `X-Forwarded-For` and the scheme from `X-Forwarded-Proto` (only behind your own proxy; without it every visitor behind the proxy shares one rate-limit bucket) |
 | `DATA_DIR` | `data` | where `olist.db`, `app.db` and `raw/` live |
+| `DATABASE_URL` | empty | Postgres URL (e.g. Neon, pooled endpoint) for conversation turns and pins; empty = SQLite `app.db` in `DATA_DIR` |
+
+## Deploy on Vercel
+
+The live demo runs on Vercel with a Neon Postgres database: https://axiom-seven-lovat.vercel.app
+
+- `app.py` is the Vercel entrypoint. On a cold start it unpacks `deploy/olist.runtime.db.gz` into `/tmp` (about 1 s): a slim copy of the database with only the tables the app queries (55 MB, under Vercel's upload limit).
+- `vercel.json` bundles that file with the function; `.vercelignore` keeps the full `data/` folder, tests and docs out of the upload.
+- Set `DATABASE_URL` in the Vercel project to a Postgres URL (Neon's pooled connection string). Without it, conversation turns and pins live in `/tmp` and are lost when an instance is recycled, so follow-up questions can lose their context.
+- Pushes to `master` deploy automatically. If the dataset changes, rebuild the slim copy and commit it:
+
+```bash
+python deploy/build_runtime_db.py   # needs data/olist.db
+```
+
+To deploy from your machine instead: `vercel deploy --prod`.
 
 ## How it works
 
@@ -132,3 +148,7 @@ docs/        project chronicle (status, decisions, results)
 
 - Dataset: Olist, [Brazilian E-Commerce Public Dataset](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), CC BY-NC-SA 4.0.
 - Libraries: FastAPI, Uvicorn, Pydantic, httpx, MCP Python SDK, Chart.js (MIT), three.js (MIT). Fonts: Outfit and Geist Mono (SIL Open Font License; licence texts in `frontend/assets/fonts/`). Third-party notices: `frontend/assets/vendor/THIRD_PARTY_LICENSES.txt`.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
