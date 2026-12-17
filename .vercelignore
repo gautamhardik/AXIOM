@@ -1,6 +1,6 @@
 .venv
 .ai
-data
+/data
 tests
 docs
 *.egg-info

@@ -94,3 +94,26 @@ def test_slim_database_gives_identical_answers(tmp_path):
     assert len(tools) >= 9, f"battery should exercise most tools, got {sorted(tools)}"
     for q in QUESTIONS:
         assert full[q] == small[q], q
+
+
+SNAPSHOT = REPO / "public" / "assets" / "data" / "info.json"
+
+INFO = r"""
+import json
+from backend.main import info
+d = info()
+d.pop("llm", None)
+print(json.dumps(d, sort_keys=True))
+"""
+
+
+@pytest.mark.realdata
+def test_start_screen_snapshot_matches_live_info():
+    """public/assets/data/info.json must equal /api/info (minus the llm flag); rebuild it with deploy/build_info_snapshot.py."""
+    if not FULL.exists():
+        pytest.skip("needs data/olist.db")
+    env = {**os.environ, "DATA_DIR": str(FULL.parent), "AGENT_MODE": "offline", "WARM_UP": "false", "DATABASE_URL": "", "POSTGRES_URL": ""}
+    res = subprocess.run([sys.executable, "-c", INFO], cwd=REPO, env=env, capture_output=True, text=True, timeout=300)
+    assert res.returncode == 0, res.stderr[-2000:]
+    live = json.loads(res.stdout.strip().splitlines()[-1])
+    assert json.loads(SNAPSHOT.read_text(encoding="utf-8")) == live, "stale snapshot: run python deploy/build_info_snapshot.py"

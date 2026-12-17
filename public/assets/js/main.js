@@ -426,19 +426,39 @@ function renderStarters() {
 }
 
 let infoRetry = null;
-async function loadInfo() {
-  try {
-    const info = await api.info();
+let shownData = ""; // the start-screen data on display, so the same numbers are not drawn twice
+
+/** Draw the start screen's data: starters, sparklines, ring, order count. */
+function showData(info) {
+  const key = JSON.stringify([info.starters, info.trends]);
+  if (key !== shownData) { // redraw (and replay the entrance) only when the data actually differs
+    shownData = key;
     starters = info.starters || [];
     trends = info.trends || {};
     renderStarters();
     setRingData(trends);
-    const d = info.dataset || {};
-    if (d.total_orders) {
-      $("#hero-sub").textContent = `Instant answers from ${fmt(d.total_orders, "count")} Brazilian marketplace orders, with the chart, the table and the exact SQL behind every number.`;
-      $("#dataset-sub").textContent = `${fmt(d.total_orders, "count")} orders`;
-      $("#status-dot").className = "dot ok";
-    }
+  }
+  const d = info.dataset || {};
+  if (d.total_orders) {
+    $("#hero-sub").textContent = `Instant answers from ${fmt(d.total_orders, "count")} Brazilian marketplace orders, with the chart, the table and the exact SQL behind every number.`;
+    $("#dataset-sub").textContent = `${fmt(d.total_orders, "count")} orders`;
+  }
+}
+
+// The dataset is fixed, so a static copy of /api/info ships with the page (served by the CDN). Drawing from it
+// means the start screen does not wait for the server to wake up; the live answer then confirms or updates it.
+async function loadSnapshot() {
+  try {
+    const r = await fetch("/assets/data/info.json");
+    if (r.ok && !shownData) showData(await r.json());
+  } catch { /* optional: the live answer still arrives */ }
+}
+
+async function loadInfo() {
+  try {
+    const info = await api.info();
+    showData(info);
+    if (info.dataset?.total_orders) $("#status-dot").className = "dot ok";
     const pill = $("#mode-pill");
     pill.hidden = false;
     pill.textContent = info.llm ? "Connected, language model on" : "Connected to Olist dataset";
@@ -564,6 +584,7 @@ function boot() {
   if (fromHash && store.get(fromHash)) openConversation(fromHash);
   else if (latest && Date.now() - latest.updatedAt < 6 * 3600 * 1000) openConversation(latest.id);
   else newChat();
+  loadSnapshot();
   loadInfo();
   board.load();
   autosize();

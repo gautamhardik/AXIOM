@@ -208,6 +208,12 @@ kaggle datasets download olistbr/brazilian-ecommerce -p data/raw --unzip
 ```
 
 ## 13. Session Log (newest first)
+### S-2026-12-17p — Start-screen data no longer waits for the server
+- **Problem:** the order count, starter questions, sparklines and year ring came only from `/api/info`, served by the (possibly cold) function.
+- **Change:** `+deploy/build_info_snapshot.py` writes `public/assets/data/info.json` (1,730 bytes): `/api/info` output minus the `llm` flag (server configuration). `public/assets/js/main.js`: `loadSnapshot()` draws from that CDN file first; `loadInfo()` then applies the live answer (status dot, mode pill); `showData()` redraws starters/ring only if the data differs, so nothing replays. `tests/test_runtime_db.py`: snapshot must equal live `/api/info` on the full DB (fails with "run python deploy/build_info_snapshot.py" when stale). `.vercelignore`: `data` → `/data` (the bare rule also dropped `public/assets/data/`, giving a 404 on the first deploy).
+- **Checks:** pytest 185 passed, 5 skipped; ruff clean; `node --check` ok. Local browser: 4 starters, ring, "99,441 orders", no console errors. Production (`axiom-joe123guq`, CLI): `info.json` 200 from CDN; browser: starters 4, "99,441 orders", pill "Connected to Olist dataset", no console errors.
+- **State:** committed and pushed to `master` on owner request; git deploy checked.
+
 ### S-2026-12-17o — First visit no longer waits for the server
 - **Problem:** every page file (HTML, CSS, JS, fonts) was served by the Python function (`X-Vercel-Cache: MISS`, `no-cache`), so a cold function (~1.1 s unpack + 0.6 s import + runtime boot) blanked the whole page; Neon's free compute also sleeps when idle and wakes on the first question.
 - **Change:** `git mv frontend public` — Vercel serves `public/` from its CDN (Vercel FastAPI docs via Context7); `backend/main.py` `FRONTEND` → `public` (FastAPI still serves it locally/Docker), `Dockerfile` `COPY public`, README paths. `vercel.json`: `public/**` excluded from the function bundle; CDN headers replicate the app's security headers (CSP identical, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy, HSTS) plus 7-day caching for fonts/vendor/img. `backend/main.py` lifespan starts a background `store.ping()` when the store is Postgres, so Neon wakes while the visitor reads the start screen.
