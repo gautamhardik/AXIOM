@@ -30,7 +30,7 @@ from backend.llm.client import llm
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 logger = logging.getLogger("axiom")
 
-FRONTEND = Path(__file__).resolve().parents[1] / "frontend"
+FRONTEND = Path(__file__).resolve().parents[1] / "public"  # on Vercel the CDN serves it; FastAPI serves it elsewhere
 MAX_BODY_BYTES = 64 * 1024
 
 CSP = (
@@ -65,11 +65,16 @@ async def lifespan(app: FastAPI):
             await asyncio.sleep(6 * 3600)
 
     task = asyncio.create_task(housekeeping())
+    # A serverless Postgres (Neon free tier) sleeps when idle and takes a moment to wake. Start waking it now,
+    # while the visitor is still reading the start screen, so the first question does not wait for it.
+    wake = asyncio.create_task(asyncio.to_thread(store.ping)) if store.pg else None
     warm = asyncio.create_task(asyncio.to_thread(_warm_up)) if settings.WARM_UP and settings.db_path.exists() else None
     try:
         yield
     finally:
         task.cancel()
+        if wake:
+            wake.cancel()
         if warm:
             warm.cancel()
 

@@ -133,7 +133,7 @@ backend/
   api/       FastAPI routes (chat, pins) and dependencies
   mcp/       MCP stdio server
   main.py    app, security headers, rate limit, static files
-frontend/    static single-page UI (vanilla ES modules, Chart.js, three.js; no build step)
+public/      static single-page UI (vanilla ES modules, Chart.js, three.js; no build step)
 tests/       pytest suite
 docs/        project chronicle (status, decisions, results)
 ```
@@ -147,7 +147,7 @@ docs/        project chronicle (status, decisions, results)
 ## Data and credits
 
 - Dataset: Olist, [Brazilian E-Commerce Public Dataset](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), CC BY-NC-SA 4.0.
-- Libraries: FastAPI, Uvicorn, Pydantic, httpx, MCP Python SDK, Chart.js (MIT), three.js (MIT). Fonts: Outfit and Geist Mono (SIL Open Font License; licence texts in `frontend/assets/fonts/`). Third-party notices: `frontend/assets/vendor/THIRD_PARTY_LICENSES.txt`.
+- Libraries: FastAPI, Uvicorn, Pydantic, httpx, MCP Python SDK, Chart.js (MIT), three.js (MIT). Fonts: Outfit and Geist Mono (SIL Open Font License; licence texts in `public/assets/fonts/`). Third-party notices: `public/assets/vendor/THIRD_PARTY_LICENSES.txt`.
 
 ## License
 

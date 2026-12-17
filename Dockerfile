@@ -11,7 +11,7 @@ COPY pyproject.toml README.md ./
 COPY backend ./backend
 RUN pip install ".[data]"
 
-COPY frontend ./frontend
+COPY public ./public
 COPY docker-entrypoint.sh ./
 RUN useradd --create-home --uid 1000 axiom \
     && mkdir -p /app/data \

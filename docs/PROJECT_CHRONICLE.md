@@ -208,6 +208,14 @@ kaggle datasets download olistbr/brazilian-ecommerce -p data/raw --unzip
 ```
 
 ## 13. Session Log (newest first)
+### S-2026-12-17o — First visit no longer waits for the server
+- **Problem:** every page file (HTML, CSS, JS, fonts) was served by the Python function (`X-Vercel-Cache: MISS`, `no-cache`), so a cold function (~1.1 s unpack + 0.6 s import + runtime boot) blanked the whole page; Neon's free compute also sleeps when idle and wakes on the first question.
+- **Change:** `git mv frontend public` — Vercel serves `public/` from its CDN (Vercel FastAPI docs via Context7); `backend/main.py` `FRONTEND` → `public` (FastAPI still serves it locally/Docker), `Dockerfile` `COPY public`, README paths. `vercel.json`: `public/**` excluded from the function bundle; CDN headers replicate the app's security headers (CSP identical, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy, HSTS) plus 7-day caching for fonts/vendor/img. `backend/main.py` lifespan starts a background `store.ping()` when the store is Postgres, so Neon wakes while the visitor reads the start screen.
+- **Checks:** pytest 184 passed, 5 skipped; ruff clean; local uvicorn serves `/` and assets 200. Production deployment `axiom-7fx5v0oij` (CLI): `/`, `app.css`, `main.js` → 200, `Cache-Control: public, max-age=0, must-revalidate` (Vercel static), `X-Vercel-Cache: HIT` from the second request, CSP and HSTS present; page fetch 0.15 s once cached (one 5.8 s outlier from local network); `/api/health` ok (postgres). Browser pane: page renders, follow-up "Top categories in Nov 2017" answered, no console errors (CSP intact).
+- **Not measured:** a full idle cold start of function + Neon [UNVERIFIED]; the data parts of the start screen (dataset line, year ring) still wait for `/api/info` from the function.
+- **State:** committed and pushed to `master` on owner request; the resulting git deploy was checked (see below).
+- **Correction:** earlier final messages said the local dev server on port 8765 was still running; the app had stopped it on 2026-12-16 22:45 UTC (preview_list).
+
 ### S-2026-12-17n — Live site broken by git deploys; restored
 - **Found during an owner-requested check:** `/api/health` → `degraded`, `database: FileNotFoundError`. Cause: the Vercel project **is** connected to the GitHub repo (git alias `axiom-git-master-hahardik.vercel.app`; S-2026-12-17l said it was not — wrong). The pushes to `master` (merge `6b778fa`, `fa8d140`) built production from git, where `deploy/olist.runtime.db.gz` is ignored, so the app had no analytics database.
 - **Restore:** `vercel rollback` refused (Hobby plan: only one step back, 402). Redeployed from local disk (`vercel deploy --prod`, deployment `axiom-qmxfvaxku`) → health ok, store postgres ok.
