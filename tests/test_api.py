@@ -119,8 +119,10 @@ def test_rate_limit(monkeypatch):
 
     limited = RateLimit(app, per_minute=3)
     with TestClient(limited) as c:
-        codes = [c.get("/api/health").status_code for _ in range(5)]
+        codes = [c.get("/api/info").status_code for _ in range(5)]
+        probes = [c.get("/api/health").status_code for _ in range(5)]
     assert codes[:3] == [200, 200, 200] and codes[3] == 429
+    assert probes == [200] * 5  # the health probe is never rate limited
 
 
 def test_empty_selection_is_reported_not_crashed(client):
@@ -184,3 +186,34 @@ def test_out_of_range_year_and_city_questions_say_so(client):
     assert d["status"] == "empty" and "2030" in " ".join(d["notes"]) and "—" not in d["answer"]
     d = ask(client, "Which cities have the most customers?", conv="city")
     assert any("City-level" in n for n in d["notes"])
+
+
+def test_pin_whose_kind_does_not_fit_its_analysis_is_rejected_not_crashed(client):
+    for tool, kind in [("get_dataset_metadata", "timeseries"), ("get_order_trends", "comparison"), ("get_order_trends", "distribution")]:
+        r = client.post("/api/pins", json={"question": "q", "title": "t", "plan": {"tool": tool, "args": {}, "kind": kind}}, headers=WS)
+        assert r.status_code in (201, 422), (tool, kind, r.status_code)
+    assert client.get("/api/pins", headers=WS).status_code == 200
+
+
+def test_head_request_on_the_page(client):
+    assert client.head("/").status_code == 200
+
+
+def test_chunked_body_over_the_limit_is_413(client):
+    def chunks():
+        yield b'{"question": "'
+        for _ in range(9):
+            yield b"x" * 10_000
+        yield b'", "conversation_id": "c1"}'
+
+    r = client.post("/api/chat/query", content=chunks(), headers={**WS, "Content-Type": "application/json"})
+    assert r.status_code == 413
+
+
+def test_text_assets_are_compressed(client):
+    r = client.get("/assets/css/app.css", headers={"Accept-Encoding": "gzip"})
+    assert r.status_code == 200 and r.headers.get("content-encoding") == "gzip"
+
+
+def test_hsts_only_over_https(client):
+    assert "strict-transport-security" not in client.get("/api/health").headers

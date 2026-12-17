@@ -236,7 +236,7 @@ def run(sql: str, params: list[Any]) -> tuple[list[dict[str, Any]], float]:
             if hit is not None:
                 _RESULTS.move_to_end(key)
         if hit is not None:
-            return [dict(r) for r in hit[0]], hit[1]
+            return [dict(r) for r in hit[0]], 0.0  # served from memory: no database time was spent
     rows, ms = _run_uncached(sql, params)
     if key is not None and len(rows) <= RESULT_CACHE_MAX_ROWS:
         with _RESULTS_LOCK:

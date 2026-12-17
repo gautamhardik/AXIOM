@@ -14,6 +14,7 @@ from typing import Any
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.types import ASGIApp, Receive, Scope, Send
@@ -100,6 +101,17 @@ def _cache_policy(path: str) -> bytes:
     return b"no-cache"
 
 
+def _is_https(scope: Scope) -> bool:
+    """True when the request reached us over TLS (directly, or through a trusted proxy that says so)."""
+    if scope.get("scheme") == "https":
+        return True
+    if settings.TRUST_PROXY_HEADERS:
+        for k, v in scope.get("headers", []):
+            if k == b"x-forwarded-proto":
+                return v.decode("latin-1").split(",")[-1].strip().lower() == "https"
+    return False
+
+
 class SecurityHeaders:
     def __init__(self, app: ASGIApp):
         self.app = app
@@ -119,6 +131,8 @@ class SecurityHeaders:
                     (b"permissions-policy", b"camera=(), microphone=(), geolocation=()"),
                     (b"content-security-policy", CSP.encode()),
                 ]
+                if _is_https(scope):
+                    headers.append((b"strict-transport-security", b"max-age=31536000; includeSubDomains"))
                 if not any(k.lower() == b"cache-control" for k, _ in headers):
                     headers.append((b"cache-control", _cache_policy(scope.get("path", ""))))
                 message["headers"] = headers
@@ -156,16 +170,22 @@ class Guard:
             return message
 
         started = False
+        replaced = False
 
         async def tracking_send(message: dict[str, Any]) -> None:
-            nonlocal started
+            nonlocal started, replaced
+            if replaced:
+                return
             if message["type"] == "http.response.start":
                 started = True
+                if too_big:
+                    # A chunked body went over the limit: answer 413 instead of whatever the app made of the cut body.
+                    replaced = True
+                    await JSONResponse({"detail": "Request body too large."}, status_code=413)(scope, receive, send)
+                    return
             await send(message)
 
         try:
-            if too_big:
-                raise ValueError("body too large")
             await self.app(scope, limited_receive, tracking_send)
         except Exception:
             logger.exception("Unhandled error on %s", scope.get("path"))
@@ -198,7 +218,8 @@ class RateLimit:
         return ip
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
-        if scope["type"] != "http" or not scope["path"].startswith("/api/") or self.per_minute <= 0:
+        # The health probe is not rate limited: a busy shared address must not make the container look unhealthy.
+        if scope["type"] != "http" or not scope["path"].startswith("/api/") or scope["path"] == "/api/health" or self.per_minute <= 0:
             await self.app(scope, receive, send)
             return
         now = time.monotonic()
@@ -230,6 +251,8 @@ if settings.cors_origins:
         allow_headers=["Content-Type", "X-Workspace-Id"],
         allow_credentials=False,
     )
+# Text assets (three.js alone is ~690 KB) are compressed; Starlette leaves event streams uncompressed.
+app.add_middleware(GZipMiddleware, minimum_size=1024)
 app.add_middleware(SecurityHeaders)
 
 app.include_router(chat.router, prefix="/api/chat", tags=["chat"])
@@ -247,10 +270,13 @@ def health() -> JSONResponse:
             conn.close()
     except Exception as e:  # noqa: BLE001 - report any failure as unhealthy
         db_ok, detail = False, type(e).__name__
+    store_ok = store.ping()
+    db_ok = db_ok and store_ok
     body = {
         "status": "ok" if db_ok else "degraded",
         "version": __version__,
         "database": detail,
+        "store": {"backend": store.backend, "ok": store_ok},
         "llm": bool(llm.providers),
     }
     return JSONResponse(body, status_code=200 if db_ok else 503)
@@ -309,6 +335,6 @@ async def invalid_request(request: Request, exc: RequestValidationError) -> JSON
 if FRONTEND.exists():
     app.mount("/assets", StaticFiles(directory=FRONTEND / "assets"), name="assets")
 
-    @app.get("/", include_in_schema=False)
+    @app.api_route("/", methods=["GET", "HEAD"], include_in_schema=False)
     def index() -> FileResponse:
         return FileResponse(FRONTEND / "index.html", headers={"Cache-Control": "no-cache"})

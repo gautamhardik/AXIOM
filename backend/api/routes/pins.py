@@ -74,7 +74,11 @@ async def _compute(question: str, title: str, raw_plan: dict[str, Any]) -> dict[
         result = await asyncio.to_thread(run_tool, plan.tool, plan.args)
     except ToolError as e:
         raise HTTPException(status_code=422, detail=str(e)) from e
-    pres = present(plan, result, question)
+    try:
+        pres = present(plan, result, question)
+    except (KeyError, TypeError, ValueError, IndexError, AttributeError) as e:
+        # A plan whose presentation kind does not fit its analysis (hand-made or outdated pin).
+        raise HTTPException(status_code=422, detail="This pin does not describe a valid analysis.") from e
     return {
         "answer": pres.answer,
         "kpis": pres.kpis,
@@ -96,7 +100,7 @@ async def create_pin(req: PinRequest, ws: str = Depends(workspace_id)) -> dict[s
     plan = normalise_plan(req.plan)
     payload = await _compute(req.question, req.title, plan)
     try:
-        pin_id, created = store.add_pin(ws, req.title, req.question, plan, payload)
+        pin_id, created = await asyncio.to_thread(store.add_pin, ws, req.title, req.question, plan, payload)
     except ValueError as e:
         raise HTTPException(status_code=409, detail=str(e)) from e
     return {"id": pin_id, "created": created}
@@ -104,12 +108,12 @@ async def create_pin(req: PinRequest, ws: str = Depends(workspace_id)) -> dict[s
 
 @router.post("/{pin_id}/refresh")
 async def refresh_pin(pin_id: int, ws: str = Depends(workspace_id)) -> dict[str, Any]:
-    pin = store.get_pin(ws, pin_id)
+    pin = await asyncio.to_thread(store.get_pin, ws, pin_id)
     if not pin:
         raise HTTPException(status_code=404, detail="Pin not found.")
     payload = await _compute(pin["question"], pin["title"], pin["plan"])
     changed = _diff(pin["payload"].get("table"), payload.get("table"))
-    store.update_pin(ws, pin_id, payload)
+    await asyncio.to_thread(store.update_pin, ws, pin_id, payload)
     return {"id": pin_id, "payload": payload, "changes": changed}
 
 

@@ -55,6 +55,10 @@ class Settings(BaseSettings):
     DATA_DIR: Path = BASE_DIR / "data"
     DB_FILENAME: str = "olist.db"
     APP_DB_FILENAME: str = "app.db"
+    # Postgres URL for conversation turns and pins (e.g. Neon). Empty: SQLite file in DATA_DIR.
+    # POSTGRES_URL is the name some hosting integrations use; DATABASE_URL wins when both are set.
+    DATABASE_URL: str = ""
+    POSTGRES_URL: str = ""
 
     # Comma-separated list of allowed browser origins for cross-origin calls.
     # Empty means same-origin only (the bundled frontend needs nothing else).
@@ -68,6 +72,10 @@ class Settings(BaseSettings):
     @property
     def db_path(self) -> Path:
         return Path(self.DATA_DIR) / self.DB_FILENAME
+
+    @property
+    def database_url(self) -> str:
+        return self.DATABASE_URL or self.POSTGRES_URL
 
     @property
     def app_db_path(self) -> Path:

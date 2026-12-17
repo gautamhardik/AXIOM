@@ -61,7 +61,7 @@ Copy `.env.example` to `.env`. Every setting is optional.
 | `LLM_TIMEOUT_SECONDS` | `12` | per-request timeout; a failing provider is skipped for 60 s |
 | `RATE_LIMIT_PER_MINUTE` | `60` | per client IP; `0` disables |
 | `CORS_ORIGINS` | empty | extra origins allowed to call the API (empty = same origin only) |
-| `TRUST_PROXY_HEADERS` | `false` | read the client IP from `X-Forwarded-For` (only behind your own proxy) |
+| `TRUST_PROXY_HEADERS` | `false` | read the client IP from `X-Forwarded-For` and the scheme from `X-Forwarded-Proto` (only behind your own proxy; without it every visitor behind the proxy shares one rate-limit bucket) |
 | `DATA_DIR` | `data` | where `olist.db`, `app.db` and `raw/` live |
 
 ## How it works
@@ -79,7 +79,7 @@ question ─▶ parser (slots: metric, grouping, dates, states, categories, limi
 - **Definitions.** Revenue is the sum of item prices on delivered orders, excluding freight. Date filters use the purchase date and include the end date. "On time" means delivered on or before the estimated date (by calendar day). Customers are distinct `customer_unique_id`s.
 - **Tools.** 12 tools in `backend/tools/registry.py`: order trends, category / seller / state rankings, delivery performance, review analysis, payment breakdown, customer retention, relationship analysis, period comparison, order status and dataset metadata. SQL is assembled only from whitelisted fragments; user values are always bound parameters. Connections are read-only, with a 15 s query deadline and a concurrency cap.
 - **LLM safety.** The LLM never writes SQL. Its narrative is buffered and checked before anything is shown: any number that does not appear in the results rejects it, and the rules-engine answer is used instead.
-- **Pinned board.** Answers can be pinned; a pin stores the plan, not the numbers, and can be re-run to show what changed. Pins are scoped to a per-browser workspace id.
+- **Pinned board.** Answers can be pinned; a pin stores the plan together with the last computed answer, and can be re-run against the database to show what changed. Pins are scoped to a per-browser workspace id.
 - **MCP.** The same tools are available to any MCP client over stdio: `python -m backend.mcp.server`.
 
 ## API

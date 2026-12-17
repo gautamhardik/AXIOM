@@ -60,3 +60,15 @@ tests/benchmarks/*.json
 .ruff_cache/
 data/*.building
 data/app.db*
+
+# Vercel
+.vercel
+
+.vercel
+.env*
+
+# Built by deploy/build_runtime_db.py; deployed from disk, not tracked
+deploy/*.gz
+deploy/*.db
+deploy/*.tmp
+deploy/*.part
