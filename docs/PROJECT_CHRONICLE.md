@@ -35,7 +35,7 @@
 6. ~~[P1] UI redesign after two owner rejections~~ — done (S-2026-12-11f): Glacier design chosen from 6 + 4 + 6 + 3 rendered mockups; built and checked in the browser pane (desktop, 375 px phone, light and dark, board, command menu).
 7. ~~[P2] Truthful README, `.gitignore`~~ — done. `.ai/` kept for now: it holds the original frozen spec, which conflicts with the rebuild (§11 "Spec conflict"); owner decides.
 
-**Uncommitted work:** S-2026-12-17a (audit pass 4 fixes), 17b (brand in top bar), 17d (year ring, decorative motion removed) (17f order-flow background built, then reverted in 17g). Awaiting owner review, then commit.
+**Committed (S-2026-12-17l, `0ceff63`):** previously uncommitted work — S-2026-12-17a (audit pass 4 fixes), 17b (brand in top bar), 17d (year ring, decorative motion removed) (17f order-flow background built, then reverted in 17g). Awaiting owner review, then commit.
 
 **Open decisions for the user:** (1) push / PR of branch `overhaul` (committed locally, `f2d56f3`); (2) the original frozen spec in `.ai/` (exactly six MCP tools, web app calling tools through an MCP stdio client) vs the rebuild (12 tools called in-process; MCP server exposes all 12) — keep, or align; (3) license: the old README claimed MIT but no `LICENSE` file exists.
 
@@ -208,6 +208,12 @@ kaggle datasets download olistbr/brazilian-ecommerce -p data/raw --unzip
 ```
 
 ## 13. Session Log (newest first)
+### S-2026-12-17l — Committed and pushed
+- **Owner request:** "commit and push it". Branch `overhaul`, pushed to `origin` (github.com/gautamhardik/AXIOM): `c0d5be0..0ceff63`.
+- **Commits:** `5aa13ed` frontend (top-bar brand, year ring, audit fixes; `crystal.js` removed); `af59fb5` backend hardening, Postgres store, Vercel entrypoint/config, slim-DB build script, tests; `0ceff63` chronicle + archives; this entry in a follow-up commit.
+- **Kept out of git:** `deploy/*.gz` (built 53 MB database; rebuild with `python deploy/build_runtime_db.py` before `vercel deploy`), `.vercel/`, `.env.local` (`.gitignore`). Diff scanned for connection strings and keys before committing: none.
+- **Note:** the Vercel project is not connected to the GitHub repo; deploys run from local disk with `vercel deploy --prod`.
+
 ### S-2026-12-17k — Faster cold start on Vercel
 - **Measured first (Vercel logs, timing print added to `app.py`):** first request after a deploy 9.0 s; of that, unpacking the xz copy of the full 230 MB database took 6.4 s, imports 0.6 s.
 - **Finding:** runtime code reads only 7 tables (`fact_orders`, `fact_items`, `sellers`, `products`, `order_reviews`, `order_payments`, `dataset_info`); `geolocation` (1,000,163 rows), raw `orders`, `customers`, `order_items` and the category translation are only used to build the fact tables.
