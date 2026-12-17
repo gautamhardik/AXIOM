@@ -20,7 +20,11 @@
 
 <br>
 
-<img src="docs/media/preview.webp" alt="Axiom answering a question: typing a question, then a chart splitting a revenue change into the categories that drove it" width="88%">
+
+
+https://github.com/user-attachments/assets/07d18f18-5d5b-4c7e-ae8b-e0324271a23b
+
+
 
 </div>
 
