@@ -1,14 +1,12 @@
-version: "3.8"
 services:
-  web:
+  axiom:
     build: .
+    image: axiom:latest
     ports:
       - "8000:8000"
     volumes:
       - ./data:/app/data
     env_file:
-      - .env
-    environment:
-      - PYTHONUNBUFFERED=1
-      - AGENT_MODE=llm
-
+      - path: .env
+        required: false
+    restart: unless-stopped

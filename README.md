@@ -1,484 +1,134 @@
-# 🚀 AXIOM — Ask. Analyze. Understand.
+# AXIOM — ask the Olist data in plain English
 
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.110+-009688.svg?style=flat&logo=FastAPI&logoColor=white)](https://fastapi.tiangolo.com)
-[![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg?style=flat&logo=python&logoColor=white)](https://www.python.org/)
-[![MCP](https://img.shields.io/badge/Model_Context_Protocol-Official_SDK-8A2BE2.svg?style=flat)](https://modelcontextprotocol.io/)
-[![Chart.js](https://img.shields.io/badge/Chart.js-4.4+-FF6384.svg?style=flat&logo=chartdotjs&logoColor=white)](https://www.chartjs.org/)
-[![License](https://img.shields.io/badge/License-MIT-green.svg?style=flat)](LICENSE)
-[![Docker](https://img.shields.io/badge/Docker-Ready-2496ED.svg?style=flat&logo=docker&logoColor=white)](Dockerfile)
+AXIOM is a chat-style analytics assistant for the public [Olist Brazilian e-commerce dataset](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) (about 99k orders, Sep 2016 – Aug 2018). You type a business question; it answers with a short narrative, KPI tiles, a chart, the result table and the exact SQL that produced it.
 
-> **AXIOM — An AI-powered analytical copilot for exploring, reasoning over, and understanding business data.**  
-> Built over the Brazilian Olist E-Commerce Dataset (~100k real orders, 2016–2018), AXIOM translates complex natural language business questions into deterministic execution plans, queries transactional databases via Model Context Protocol (MCP) tools, conducts statistical hypothesis validation in a Python sandbox, and renders interactive Chart.js visualizations with live pinnable executive dashboards.
+It runs fully offline. An LLM is optional: when a provider key is configured it is used only to plan questions the rules engine cannot map and to rephrase answers, and every number in an LLM-written answer must match the computed results or the answer is discarded.
 
----
+## Demo
 
-## 📑 Table of Contents
-1. [Key Capabilities](#-key-capabilities)
-2. [Architecture Overview](#-architecture-overview)
-3. [Quick Start (One Command)](#-quick-start-one-command)
-4. [5-Query Interactive Walkthrough](#-5-query-interactive-walkthrough)
-5. [Interactive Visualizations & Contextual Popovers](#-interactive-visualizations--contextual-popovers)
-6. [Dynamic & Validated Follow-Up Engine](#-dynamic--validated-follow-up-engine)
-7. [Deterministic Chart Selection Engine](#-deterministic-chart-selection-engine)
-8. [LLM Multi-Tier Failover & Fallback Architecture](#-llm-multi-tier-failover--fallback-architecture)
-9. [Semantic Ontology & CatalogGuard](#-semantic-ontology--catalogguard)
-10. [Pinnable Executive Dashboard & DiffEngine](#-pinnable-executive-dashboard--diffengine)
-11. [Automated Verification & Testing](#-automated-verification--testing)
-12. [REST & Server-Sent Events (SSE) API Reference](#-rest--server-sent-events-sse-api-reference)
-13. [Project Directory Layout](#-project-directory-layout)
+Previous version: https://github.com/user-attachments/assets/3f101a3d-b2e1-49ee-883e-bff0c9e6720c
 
----
-## 🎬 Demo
+## What it can answer
 
+| Area | Examples |
+| :--- | :--- |
+| Trends | "monthly revenue in 2017", "orders by day of week", "which month had the highest revenue" |
+| Rankings | "top 10 categories by revenue", "top 10 lowest rated categories", "fastest sellers with at least 100 orders" |
+| Geography | "revenue for SP and RJ", "revenue in the northeast", "cheapest shipping states" |
+| Delivery | "which states have the worst on-time delivery", "how many late orders in 2017", "how late are late deliveries" |
+| Reviews | "review score distribution for electronics", "most reviewed categories" |
+| Payments | "credit card vs boleto", "how many installments do buyers use" |
+| Customers | "repeat purchase rate within 60 days", "repeat rate by first-purchase month" |
+| Comparisons | "revenue 2017 vs 2018", "why did revenue drop in 2018?", "which categories are growing fastest" |
+| Relationships | "do sellers with faster delivery get better reviews?" (Pearson and Spearman with p-values) |
+| Orders | "how many orders were canceled" |
 
-https://github.com/user-attachments/assets/3f101a3d-b2e1-49ee-883e-bff0c9e6720c
+Follow-ups keep context: after "top 10 categories by revenue" you can ask "by orders", "only in 2018", "show the slowest 5" or "remove all filters".
 
+Questions outside the data (profit, marketing spend, forecasts, demographics) get a clear explanation of what the dataset does not contain instead of a made-up answer.
 
+## Quick start
 
-## 💡 Key Capabilities
+### Docker
 
-- **Zero-Hallucination Query Routing**: Built on an approved schema ontology with `CatalogGuard` preventing out-of-domain hallucinations (e.g., rejecting queries about Google Ads spend, CAC, or profit margins with transparent domain context).
-- **Human-Analyst Synthesis Persona**: Translates verified metrics into a natural, executive-grade narrative (prose explanation, key turning points, and grounded next steps) rather than rigid, template-driven chatbot outputs.
-- **Contextual Chart Investigation Popovers**: Clicking any point on a chart opens a tailored menu of deep-dive questions (e.g., top categories in that period, top sellers, delivery performance, payment mix).
-- **Selective Time-Series Zoom & Pan**: Continuous pinch/wheel zoom and pan along the timeline for dense multi-month data, complete with a clean `↺ Reset Zoom` snap-back control.
-- **Dynamic & Capability-Validated Follow-Up Engine**: Generates 2–3 fresh, non-repeating analytical next steps per turn, validated against active capabilities and session history.
-- **Multi-Tier AI Resilience**: Seamless failover orchestration:
-  $$\text{Tier 1 (NVIDIA NIM Nemotron)} \longrightarrow \text{Tier 2 (Groq Llama 3.3)} \longrightarrow \text{Tier 3 (Google Gemini)} \longrightarrow \text{Tier 4 (Offline Rule-Based AST Engine)}$$
-- **Deterministic Chart Selection Engine**: Selects visualization types mathematically based on data shape, cardinality, and temporal continuity (never arbitrary).
-- **Code Execution Sandbox**: Runs sandboxed Pearson/Spearman correlation tests, p-value calculations, and linear regressions for real statistical rigor.
-- **Pinnable Multi-Card Dashboard**: Analysts can pin charts, export executive briefings in Markdown/PDF, and trigger live data refreshes with automated delta diff badges.
-- **Enterprise Security & Performance**: Native sliding-window rate limiting (60 req/min), Content Security Policy (CSP), sub-second indexed SQLite geolocation lookups, and real-time SSE streaming.
-
----
-
-## 🏛️ Architecture Overview
-
-```mermaid
-flowchart TD
-    subgraph Client["Frontend Layer (Vanilla Web Standards)"]
-        UI["Chat Interface (index.html / app.js)"]
-        SSE["SSE Event Stream Reader"]
-        CJS["Chart.js Dynamic Renderer"]
-        Board["Pinnable Multi-Card Dashboard"]
-    end
-
-    subgraph Security["API Gateway & Security Middleware"]
-        FastAPI["FastAPI Application (backend/main.py)"]
-        RateLimit["Sliding Window Rate Limiter (60 req/min)"]
-        CSP["Security Headers & Strict CSP"]
-    end
-
-    subgraph Routing["Query Intelligence & Orchestration"]
-        Router["Agent Router (agent_router.py)"]
-        Guard["CatalogGuard & Grain Validator"]
-        LLMAgent["LLM Multi-Tier Agent (NVIDIA / Gemini / Nemotron)"]
-        Fallback["Rule-Based Fallback Agent (Deterministic SQL)"]
-    end
-
-    subgraph Execution["Analytical Core & Sandbox"]
-        MCP["Model Context Protocol (MCP) Tools Layer"]
-        DB[(SQLite Olist E-Commerce DB)]
-        Sandbox["In-Memory Statistical Sandbox (SciPy/NumPy)"]
-        Diff["DiffEngine (Epsilon Delta & Rank Shifts)"]
-        Synthesizer["Analytical Narrative Synthesizer"]
-    end
-
-    UI -->|Natural Language Query| FastAPI
-    FastAPI --> RateLimit --> CSP --> Router
-    Router --> Guard
-    Guard -->|Valid Intent| LLMAgent
-    Guard -->|Fallback Mode| Fallback
-    LLMAgent -.->|API Failure / Timeout| Fallback
-
-    LLMAgent -->|Tool Calls| MCP
-    Fallback -->|Direct Queries| MCP
-    MCP --> DB
-    DB --> MCP
-
-    MCP --> Sandbox
-    Sandbox --> Synthesizer
-    Synthesizer --> Diff
-    Diff --> SSE
-    SSE -->|SSE Tokens & Artifacts| UI
-    UI --> CJS
-    UI --> Board
-```
-
----
-
-## ⚡ Quick Start (One Command)
-
-### Option A: Docker Compose (Recommended)
-
-1. Clone the repository and configure environment keys:
-   ```bash
-   git clone https://github.com/your-org/ecommerce-analytics-chatbot.git
-   cd ecommerce-analytics-chatbot
-   cp .env.example .env
-   ```
-2. Launch the containerized application:
-   ```bash
-   docker compose up --build
-   ```
-3. Open **`http://localhost:8000`** in your browser.
-
-### Option B: Local Python Environment
-
-**Prerequisites:** Python 3.10+ installed.
-
-1. Create and activate a virtual environment:
-   ```bash
-   python -m venv venv
-   # On Windows:
-   .\venv\Scripts\activate
-   # On Linux/macOS:
-   source venv/bin/activate
-   ```
-2. Install the package in editable mode:
-   ```bash
-   pip install -e .
-   ```
-3. Start the Uvicorn ASGI server:
-   ```bash
-   uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload
-   ```
-4. Access the web interface at **`http://127.0.0.1:8000/`**.
-
-### ⚙️ Configuration & Environment Reference
-
-All settings can be placed in `.env` or exported as environment variables:
-
-| Variable | Default Value | Description |
-| :--- | :--- | :--- |
-| `AGENT_MODE` | `llm` | Mode: `'llm'` for multi-tier AI failover, or `'fallback'` for **100% offline deterministic AST mode** (zero API keys required). |
-| `NVIDIA_API_KEY` | *(empty)* | Tier 1 Primary LLM provider key (NVIDIA NIM). |
-| `NVIDIA_MODEL` | `nvidia/llama-3.1-nemotron-70b-instruct` | Model identifier for NVIDIA NIM tier. |
-| `GROQ_API_KEY` | *(empty)* | Tier 2 Ultra-fast failover provider key. |
-| `GROQ_MODEL` | `llama-3.3-70b-versatile` | Model identifier for Groq tier. |
-| `GEMINI_API_KEY` | *(empty)* | Tier 3 Primary failover provider key (Google Gemini). |
-| `OPENROUTER_API_KEY` | *(empty)* | Tier 3 Alternative backup provider key. |
-| `OPENROUTER_MODEL` | `nvidia/nemotron-3-super-120b-a12b:free` | Model identifier for OpenRouter tier. |
-| `TIMEOUT_SECONDS` | `15` | Per-tier timeout threshold before automated failover triggering. |
-
-> **💡 Zero-Cloud Offline Guarantee:** Set `AGENT_MODE=fallback` to run AXIOM completely disconnected from the internet. All natural language queries will be parsed by the deterministic AST SQL engine and validated against the local SQLite database.
-
----
-
-## 🧪 5-Query Interactive Walkthrough
-
-Test the conversational intelligence pipeline using these five representative scenarios:
-
-```
-+---------------------------------------------------------------------------------------------------+
-|  #  | Query Prompt                                           | Chart Type          | Analytical Outcome                       |
-+-----+--------------------------------------------------------+---------------------+------------------------------------------+
-|  1  | "Show monthly revenue trend for 2017"                  | Line Chart          | Temporal trend, Q4 Black Friday surge    |
-|  2  | "Which product categories generate the most revenue?"   | Horizontal Bar      | Ranked breakdown (bed_bath, health_beauty)|
-|  3  | "Show monthly orders and average review score for 2017"| Dual-Axis Line      | Volume vs. satisfaction divergence       |
-|  4  | "Do sellers with faster delivery get better reviews?"  | Scatter Plot + Fit  | Inverse delivery delay correlation (p<0.01)|
-|  5  | "What was our marketing ad spend on Google Ads?"       | Catalog Refusal     | Clean refusal via CatalogGuard (OOD safe)|
-+---------------------------------------------------------------------------------------------------+
-```
-
-### 1. Single-Metric Macro Trend
-> **Prompt:** *"Show monthly revenue trend for 2017"*
-- **Data Shape:** Chronological sequence $(t, \text{metric})$.
-- **Visual Mapping:** **Line Chart** with fill gradient.
-- **Insight:** Detects month-over-month trajectory, seasonal inflection points, and November revenue peak ($\text{R\$}~1.19\text{M}$).
-
-### 2. Ranked Categorical Distribution
-> **Prompt:** *"Which product categories generate the most revenue?"*
-- **Data Shape:** Unordered high-cardinality discrete categories with scalar values.
-- **Visual Mapping:** **Horizontal Bar Chart** (sorted descending).
-- **Insight:** Eliminates truncated category names; reveals top sales drivers (`beleza_saude`, `cama_mesa_banho`, `relogios_presentes`).
-
-### 3. Multi-Metric Divergence (Dual-Axis)
-> **Prompt:** *"Show monthly orders and average review score together for 2017"*
-- **Data Shape:** Parallel time-series with conflicting units ($\text{Count} \in [500, 7500]$ vs. $\text{Score} \in [1.0, 5.0]$).
-- **Visual Mapping:** **Dual-Axis Line Chart** ($y_1$: Order Volume, $y_2$: Review Score).
-- **Insight:** Highlights whether operational bottlenecks during peak holiday surges degraded customer satisfaction ratings.
-
-### 4. Correlation & Hypothesis Testing
-> **Prompt:** *"Do sellers with faster delivery get better reviews?"*
-- **Data Shape:** Bi-variate continuous distribution across distinct seller IDs.
-- **Visual Mapping:** **Scatter Plot** with linear regression trendline.
-- **Sandbox Result:** Computes Spearman rank correlation:
-  $$r_s = -0.384, \quad p < 0.001$$
-  Confirms statistically significant negative correlation between delivery delay and review score.
-
-### 5. Domain Boundary Guardrail
-> **Prompt:** *"What was our marketing ad spend and customer CAC last quarter?"*
-- **Data Shape:** Out-of-Domain (OOD) dimension absent from Olist transactional schema.
-- **Engine Response:** `CatalogGuard` politely rejects without crashing:
-  > *"Marketing spend, ad campaigns, CAC, and customer lifetime value are not tracked in the Olist e-commerce dataset. You can explore order volumes, category revenues, freight metrics, or delivery performance."*
-
----
-
-## 🎨 Interactive Visualizations & Contextual Popovers
-
-In AXIOM, charts are **not the end of an answer—they are an entry point for deeper investigation**.
-
-```
-                   [Chart Data Point Clicked]
-                               │
-            ┌──────────────────┴──────────────────┐
-            ▼                                     ▼
-   [Temporal Inflection]                [Categorical / Entity]
-   e.g. Month: 2017-11                  e.g. State: SP
-            │                                     │
-   ┌────────┴────────┐                   ┌────────┴────────┐
-   │ • Top Categories│                   │ • Top Categories│
-   │ • Top Sellers   │                   │ • Top Sellers   │
-   │ • Delivery Delays                   │ • Delivery Delays
-   │ • Payment Mix   │                   └─────────────────┘
-   └─────────────────┘
-            │
-            ▼
- [Dispatched directly through AXIOM's full analytical pipeline]
-```
-
-- **Contextual Popover Menus**: Clicking any bar, point, or slice opens an anchored, floating investigation menu dynamically tailored to that coordinate's semantic role (Month, State, Category, or Merchant).
-
-```
-┌──────────────────────────────────────────────────────────────┐
-│  MONTHLY REVENUE TRENDS ACROSS 2017 & 2018      [↺ Reset Zoom] │
-│                                                              │
-│  R$ 1.2M ┤                   ╭──●  (Clicked: Nov 2017)       │
-│  R$ 800k ┤             ╭─────╯  │                            │
-│  R$ 400k ┤  ╭──────────╯        │ ┌────────────────────────┐ │
-│          └──┴───────────────────┴─│ November 2017: R$1.19M │─│
-│          Jan  Mar  May  Jul  Sep  │ ────────────────────── │ │
-│                                   │ 🔍 Investigate:         │ │
-│                                   │  → Top Categories       │ │
-│                                   │  → Top Sellers          │ │
-│                                   │  → Delivery Delays      │ │
-│                                   │  → Payment Mix          │ │
-│                                   └────────────────────────┘ │
-└──────────────────────────────────────────────────────────────┘
-```
-
-- **Zero-Bypass Architecture**: Popover investigations are never client-side hacks; every selection dispatches a full natural language query through `CatalogGuard`, the AST sandbox, and the synthesizer.
-- **Selective Time-Series Zoom & Pan**:
-  - Automatically active on dense time series ($\ge 10$ monthly or daily points).
-  - Scroll with the mouse wheel or trackpad pinch to zoom into quarterly or monthly micro-trends; drag along the X-axis to pan.
-  - A clean `↺ Reset Zoom` button appears dynamically in the header once zoomed to snap back instantly.
-  - Disabled for categorical rankings (e.g. Top 5 Categories) to maintain clean layout boundaries.
-
----
-
-## 🧭 Dynamic & Validated Follow-Up Engine
-
-AXIOM avoids the repetitive canned questions common in chatbots by deploying a dedicated follow-up generator:
-
-1. **Deterministic Capability Validation**: Every candidate follow-up passes through `CatalogGuard` and our 6-domain capability matrix. Questions referencing uncomputable concepts (customer churn, CAC, marketing ad spend, profit margins) are rejected before reaching the user.
-2. **Semantic Deduplication**: Questions are fingerprinted by `(Entity, Metric)` tuples to prevent duplicate angles (e.g., asking about category sales after category revenue).
-3. **Cross-Angle Diversification**: Every turn offers 2–3 distinct analytical directions:
-   - **Driver Breakdown**: e.g., *"Which categories contributed most to that change?"*
-   - **Entity Trace**: e.g., *"Which sellers drove the highest volume or revenue?"*
-   - **Operational Impact**: e.g., *"How did delivery performance change?"*
-4. **Calm Analytical Voice**: Eliminates marketing buzzwords (*"rockstar merchants"*, *"dive deeper"*, *"unlock insights"*), ensuring every suggestion sounds like a senior business analyst.
-
----
-
-## 📊 Deterministic Chart Selection Engine
-
-The system does not leave data visualization to random model generation. Chart selections follow strict mathematical guidelines:
-
-```
-                                  [Query Result Data]
-                                           |
-                    +----------------------+----------------------+
-                    |                                             |
-             [Temporal Axis?]                              [Categorical / Entity?]
-                    |                                             |
-          +---------+---------+                         +---------+---------+
-          |                   |                         |                   |
-    [Single Metric]     [Dual Metrics]            [Continuous (X, Y)]   [Ranked Top-N]
-          |                   |                         |                   |
-     Line Chart         Dual-Axis Line             Scatter Plot       Horizontal Bar
-```
-
-| Data Cardinality & Type | Chart Type | Decision Rationale |
-| :--- | :--- | :--- |
-| **Chronological Time Series (1 Metric)** | **Line Chart** | Preserves temporal velocity, trend direction, and seasonal continuity. |
-| **Chronological Time Series (2 Metrics)** | **Dual-Axis Line Chart** | Decouples incompatible units (e.g., volume vs. percentage or star rating). |
-| **Discrete Categorical Rankings (Top N)** | **Horizontal Bar Chart** | Accommodates long category strings cleanly without label truncation. |
-| **Part-to-Whole Composition ($\le 6$ slices)** | **Donut Chart** | Highlights share distributions (e.g., payment type breakdown: credit card vs. boleto). |
-| **Bivariate Entity Correlation ($N \ge 15$)** | **Scatter Plot** | Reveals clusters, outliers, and linear trends across independent sellers or products. |
-| **Review Rating Granularity ($1\dots 5$)** | **Stacked / Distribution Bar** | Displays sentiment distribution across rating tiers. |
-
----
-
-## 🤖 LLM Multi-Tier Failover & Fallback Architecture
-
-To ensure uninterrupted uptime during API rate limits or network outages, AXIOM implements a multi-tier fallback architecture:
-
-```
-[User Request] 
-      │
-      ▼
-┌──────────────────────────────────────┐
-│ Tier 1: NVIDIA NIM                   │
-│ nvidia/llama-3.1-nemotron-70b        │  ──(Success)──► [Structured Response]
-└──────────────────────────────────────┘
-      │ (Timeout / API Error / Circuit Breaker)
-      ▼
-┌──────────────────────────────────────┐
-│ Tier 2: Groq                         │
-│ llama-3.3-70b-versatile              │  ──(Success)──► [Structured Response]
-└──────────────────────────────────────┘
-      │ (Quota Limit / API Error)
-      ▼
-┌──────────────────────────────────────┐
-│ Tier 3: Google Gemini / OpenRouter   │
-│ gemini-2.0-flash / nemotron-3        │  ──(Success)──► [Structured Response]
-└──────────────────────────────────────┘
-      │ (Network Unavailable / Local Mode)
-      ▼
-┌──────────────────────────────────────┐
-│ Tier 4: Offline Fallback Agent       │
-│ Deterministic AST SQL Engine         │  ──(Success)──► [Guaranteed Chart]
-└──────────────────────────────────────┘
-```
-
-- **Unified Interface:** Every tier implements the strict `ILLMAgent` contract and returns an `AgentResponse` containing `status`, `insight`, `data`, and `chart_config`.
-- **Zero-Cloud Offline Mode:** Setting `AGENT_MODE=fallback` disables all external API calls and runs entirely on deterministic local logic.
-
----
-
-## 🛡️ Semantic Ontology & CatalogGuard
-
-AXIOM guards against hallucinated columns, tables, and metrics:
-
-1. **Whitelisted Table Schemas:** Enforces strict column validation over `orders`, `order_items`, `order_payments`, `order_reviews`, `products`, `sellers`, `customers`, and `geolocation`.
-2. **Grain-Aware Join Rules:** Pre-validates joins between 1:N and M:N tables (e.g., `orders` $\to$ `order_items`) to avoid accidental Cartesian products and duplicate revenue aggregations.
-3. **Automated Portuguese $\to$ English Mapping:** Transparently joins `product_category_name_translation` so international business users see standardized category labels.
-4. **Representative Geolocation Resolution:** Pre-computes zip-code centroids to prevent fan-out when joining spatial customer or seller coordinates.
-
----
-
-## 📌 Pinnable Executive Dashboard & DiffEngine
-
-AXIOM includes an interactive multi-card dashboard drawer allowing analysts to track recurring metrics and detect shifts over time.
-
-### Automated Delta Diff Engine (`DiffEngine`)
-When an analyst clicks **Refresh All** or refreshes a pinned card:
-1. The underlying parameter query re-executes against the database.
-2. The `DiffEngine` computes epsilon-protected relative variance:
-   $$\Delta_{\text{rel}} = \frac{v_{\text{new}} - v_{\text{old}}}{v_{\text{old}} + \varepsilon}$$
-3. **Change Detection Badges:**
-   - **Gainers / Losers:** Flags entities with $|\Delta_{\text{rel}}| \ge 5\%$.
-   - **Rank Inversion:** Tracks additions or drops in the Top-5 set using Jaccard similarity ($J < 0.85$).
-4. Pinned cards, layouts, and filters persist across browser sessions in SQLite (`data/dashboard.db`).
-
----
-
-## 🔬 Automated Verification & DOM Testing
-
-AXIOM includes a comprehensive testing suite combining headless API tests and real-user browser DOM simulations:
-
-### 1. Backend Contract & Logic Tests
 ```bash
-# Run complete test suite (47/47 passing)
-pytest tests/ -v
+docker compose up --build
 ```
 
-### 2. End-to-End Headless DOM Simulation
-AXIOM is verified using automated browser subagent sessions (`Playwright` DOM driver):
-- **DOM Selector Verification:** Verified `<textarea id="query-input">`, `<button id="send-btn">`, and `.topbar-action-btn`.
-- **Canvas Rendering:** Confirmed responsive Chart.js rendering within dynamic `<div class="chart-wrapper">` elements.
-- **Table View Toggle:** Validated table expansion displaying rows, currency formatting (`R$`), and raw data downloads.
-- **Executive Export:** Tested Markdown briefing generation from the pinned drawer.
+Open http://localhost:8000. On first start the container builds `data/olist.db` from the CSVs in `data/raw/`. If they are missing it downloads the dataset with the Kaggle CLI, which needs `KAGGLE_USERNAME` and `KAGGLE_KEY` in `.env`.
 
----
+### Local Python (3.11+)
 
-## 📡 REST & Server-Sent Events (SSE) API Reference
-
-### 1. SSE Conversational Stream
-```http
-POST /api/chat/stream
-Content-Type: application/json
-```
-**Request Body:**
-```json
-{
-  "query": "Show revenue per payment type",
-  "session_id": "session-xyz-123",
-  "context": {}
-}
-```
-**Event Stream Output:**
-```
-event: thinking
-data: {"stage": "Formulating execution plan..."}
-
-event: token_start
-data: {}
-
-event: token
-data: {"token": "Credit"}
-
-event: token
-data: {"token": " cards account for 78.3% of total volume..."}
-
-event: artifact
-data: {
-  "status": "SUCCESS",
-  "chart_config": { "type": "doughnut", "data": { ... } },
-  "data": [ ... ],
-  "insight": "..."
-}
-
-event: done
-data: {}
+```bash
+python -m venv .venv
+.venv/bin/pip install -e ".[dev,data]"            # Windows: .venv\Scripts\pip
+kaggle datasets download olistbr/brazilian-ecommerce -p data/raw --unzip
+python -m backend.db.setup                          # builds data/olist.db
+uvicorn backend.main:app --port 8000
 ```
 
-### 2. Standard Chat Query
-```http
-POST /api/chat/query
+`python -m backend.db.setup` uses CSVs already in `data/raw/` or downloads them with the Kaggle CLI.
+
+## Configuration
+
+Copy `.env.example` to `.env`. Every setting is optional.
+
+| Variable | Default | Meaning |
+| :--- | :--- | :--- |
+| `AGENT_MODE` | `auto` | `auto` uses an LLM when a key is set; `offline` never calls one |
+| `GROQ_API_KEY`, `NVIDIA_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY` | empty | OpenAI-compatible providers, tried in `LLM_PROVIDER_ORDER` |
+| `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` | empty | any other OpenAI-compatible endpoint (vLLM, Ollama, LM Studio) |
+| `LLM_TIMEOUT_SECONDS` | `12` | per-request timeout; a failing provider is skipped for 60 s |
+| `RATE_LIMIT_PER_MINUTE` | `60` | per client IP; `0` disables |
+| `CORS_ORIGINS` | empty | extra origins allowed to call the API (empty = same origin only) |
+| `TRUST_PROXY_HEADERS` | `false` | read the client IP from `X-Forwarded-For` and the scheme from `X-Forwarded-Proto` (only behind your own proxy; without it every visitor behind the proxy shares one rate-limit bucket) |
+| `DATA_DIR` | `data` | where `olist.db`, `app.db` and `raw/` live |
+
+## How it works
+
 ```
-Returns a synchronous JSON payload containing `insight`, `data`, and `chart_config`.
-
-### 3. Pinned Dashboard Endpoints
-- `GET /api/dashboard/charts` — Retrieve all pinned charts for the current session.
-- `POST /api/dashboard/charts` — Pin a new chart card to the persistent board.
-- `POST /api/dashboard/charts/{id}/refresh` — Re-execute chart query and compute delta diff.
-- `DELETE /api/dashboard/charts/{id}` — Unpin and delete card.
-- `POST /api/dashboard/briefing` — Generate an executive Markdown report of all pinned cards.
-
----
-
-## 📂 Project Directory Layout
-
-```
-.
-├── backend/
-│   ├── main.py                   # FastAPI server, rate limiter, CSP middleware
-│   ├── agents/                   # AgentRouter, LLMAgent (NVIDIA/Gemini/OpenRouter), FallbackAgent
-│   ├── analytics/                # ChartSelector, ChartBuilder, Sandbox, Synthesizer, DiffEngine
-│   ├── api/routes/               # REST & SSE endpoints (/api/chat, /api/dashboard)
-│   ├── core/                     # SessionStore, Configuration, System Settings
-│   ├── dashboard/                # Pinned dashboard manager, Briefing generator, DiffEngine
-│   ├── db/                       # SQLite connection pool & query executor
-│   ├── mcp/                      # Model Context Protocol (MCP) tool implementations
-│   │   └── tools/                # orders, products, sellers, reviews, payments, delivery
-│   ├── models/                   # Pydantic schema contracts & request/response models
-│   └── semantic/                 # Business ontology, CatalogGuard, query IR planner
-├── frontend/
-│   ├── index.html                # Responsive single-page analytical workbench
-│   ├── app.js                    # SSE stream consumer, Chart.js lifecycle, dashboard drawer
-│   └── style.css                 # Custom design tokens, glassmorphism, responsive grid
-├── data/                         # SQLite databases (olist.db, dashboard.db)
-├── tests/                        # Pytest suite (contract, tool, and integration tests)
-├── Dockerfile                    # Containerization build specification
-├── docker-compose.yml            # Multi-service container orchestration
-├── pyproject.toml                # Package configuration & dependencies
-└── README.md                     # Comprehensive platform documentation
+question ─▶ parser (slots: metric, grouping, dates, states, categories, limit, direction)
+         └▶ [LLM tool call, only if the parser cannot map it]
+              ─▶ tool (parameterised SQL over fact tables)
+                   ─▶ presenter (narrative, KPIs, chart spec, table — all computed from rows)
+                        ─▶ [LLM rephrasing, kept only if every number is grounded]
+                             ─▶ SSE stream to the browser
 ```
 
----
+- **Data model.** `backend/db/loader.py` loads the CSVs (empty cells become NULL) and builds two derived tables: `fact_orders` (one row per order: revenue, freight, payments, average review, delivery days, late flag) and `fact_items` (one row per item with English category and seller state). Every query reads these, so multi-item orders, split payments and duplicate reviews are never double-counted.
+- **Definitions.** Revenue is the sum of item prices on delivered orders, excluding freight. Date filters use the purchase date and include the end date. "On time" means delivered on or before the estimated date (by calendar day). Customers are distinct `customer_unique_id`s.
+- **Tools.** 12 tools in `backend/tools/registry.py`: order trends, category / seller / state rankings, delivery performance, review analysis, payment breakdown, customer retention, relationship analysis, period comparison, order status and dataset metadata. SQL is assembled only from whitelisted fragments; user values are always bound parameters. Connections are read-only, with a 15 s query deadline and a concurrency cap.
+- **LLM safety.** The LLM never writes SQL. Its narrative is buffered and checked before anything is shown: any number that does not appear in the results rejects it, and the rules-engine answer is used instead.
+- **Pinned board.** Answers can be pinned; a pin stores the plan together with the last computed answer, and can be re-run against the database to show what changed. Pins are scoped to a per-browser workspace id.
+- **MCP.** The same tools are available to any MCP client over stdio: `python -m backend.mcp.server`.
 
-## 📄 License & Credits
+## API
 
-- Built for e-commerce business analytics over the [Kaggle Olist Brazilian E-Commerce Dataset](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce).
-- Released under the [MIT License](LICENSE).
+| Method | Path | Purpose |
+| :--- | :--- | :--- |
+| POST | `/api/chat/stream` | answer as Server-Sent Events: `stage`, `result`, `delta`, `done`, `error` |
+| POST | `/api/chat/query` | the same answer as one JSON object |
+| GET / POST / DELETE | `/api/pins`, `/api/pins/{id}`, `POST /api/pins/{id}/refresh` | pinned board |
+| GET | `/api/info`, `/api/health` | dataset summary, starter questions, LLM status |
+
+Requests carry an `X-Workspace-Id` header (any UUID-like string). The OpenAPI schema is at `/api/openapi.json`.
+
+## Tests
+
+```bash
+pytest -q
+ruff check . && ruff format --check .
+```
+
+- `tests/test_tools.py` runs every tool on a small synthetic dataset whose expected values are worked out by hand, including the traps that break naive SQL (multi-item orders, split payments, two reviews on one order, a cancelled order, an order at 23:30 on the last day of a month).
+- `tests/test_parser.py` maps about 50 phrasings and several follow-up chains to the expected tool and arguments.
+- `tests/test_api.py` covers streaming, pins, validation, security headers and rate limiting.
+- `tests/test_llm.py` uses a mocked provider to check failover and that invented numbers never reach the user.
+- `tests/test_realdata.py` compares tool output with independent SQL on the raw tables of the full dataset (skipped when `data/olist.db` is absent, as in CI).
+
+## Project layout
+
+```
+backend/
+  db/        loader, fact-table SQL, read-only connections
+  tools/     metrics engine, analytics tools, statistics, tool registry
+  engine/    question parser, presenter, suggestions, pipeline
+  llm/       OpenAI-compatible client with failover, prompts, grounding check
+  api/       FastAPI routes (chat, pins) and dependencies
+  mcp/       MCP stdio server
+  main.py    app, security headers, rate limit, static files
+frontend/    static single-page UI (vanilla ES modules, Chart.js, three.js; no build step)
+tests/       pytest suite
+docs/        project chronicle (status, decisions, results)
+```
+
+## Limitations
+
+- The data ends on 29 Aug 2018, and 2016 has only a few hundred orders. Relative dates ("last month") are read relative to the end of the data, and comparisons involving 2018 are cut to the same months in both periods.
+- Correlations are observational. The app says so in every relationship answer.
+- Only the questions the parser or the optional LLM planner can map to a tool are answered; there is no free-form SQL.
+
+## Data and credits
+
+- Dataset: Olist, [Brazilian E-Commerce Public Dataset](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), CC BY-NC-SA 4.0.
+- Libraries: FastAPI, Uvicorn, Pydantic, httpx, MCP Python SDK, Chart.js (MIT), three.js (MIT). Fonts: Outfit and Geist Mono (SIL Open Font License; licence texts in `frontend/assets/fonts/`). Third-party notices: `frontend/assets/vendor/THIRD_PARTY_LICENSES.txt`.

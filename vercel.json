@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "app.py": {
+      "includeFiles": "{deploy/olist.runtime.db.gz,frontend/**,backend/**}",
+      "excludeFiles": "{tests/**,docs/**,data/**,.ai/**,**/__pycache__/**}",
+      "maxDuration": 60
+    }
+  }
+}

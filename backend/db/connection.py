@@ -1,50 +1,57 @@
-import os
-import shutil
+"""SQLite connections.
+
+Analytics queries use read-only connections (``mode=ro``) so no query path can
+modify the dataset. The loader and the app store use read-write connections.
+"""
+
+from __future__ import annotations
+
 import sqlite3
+from collections.abc import Iterator
+from contextlib import contextmanager
+from pathlib import Path
+
 from backend.core.config import settings
 
-_CACHED_DB_PATH = None
 
-def _get_target_db_path() -> str:
-    global _CACHED_DB_PATH
-    if _CACHED_DB_PATH is not None:
-        return _CACHED_DB_PATH
-
-    source_path = settings.DB_PATH
-    # In Docker / Linux containers, Windows volume bind mounts (/app/data) experience severe I/O latency.
-    # We cache the read-mostly database to /tmp/olist.db if available for 100x I/O speedup.
-    fast_dir = "/tmp"
-    if os.path.exists(fast_dir) and os.path.exists(source_path) and not source_path.startswith(fast_dir):
-        fast_path = os.path.join(fast_dir, "olist_fast.db")
-        try:
-            if not os.path.exists(fast_path) or os.path.getmtime(source_path) > os.path.getmtime(fast_path):
-                shutil.copyfile(source_path, fast_path)
-            _CACHED_DB_PATH = fast_path
-            return _CACHED_DB_PATH
-        except Exception:
-            pass
-
-    _CACHED_DB_PATH = source_path
-    return _CACHED_DB_PATH
-
-def get_connection() -> sqlite3.Connection:
-    """
-    Returns an SQLite connection configured for production concurrency with WAL mode.
-    """
-    target_path = _get_target_db_path()
-    conn = sqlite3.connect(target_path, check_same_thread=False, timeout=5.0)
-    
-    # Configure production settings for concurrency and performance
-    conn.execute("PRAGMA journal_mode = WAL;")
-    conn.execute("PRAGMA synchronous = NORMAL;")
-    conn.execute("PRAGMA busy_timeout = 5000;")
-    conn.execute("PRAGMA temp_store = MEMORY;")
-    conn.execute("PRAGMA cache_size = -128000;") # 128MB memory cache
-    conn.execute("PRAGMA mmap_size = 268435456;") # 256MB memory map
-    
-    # Enable foreign keys
-    conn.execute("PRAGMA foreign_keys = ON;")
-    
-    # Return rows as dictionaries
+def _configure(conn: sqlite3.Connection) -> sqlite3.Connection:
     conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA busy_timeout = 5000")
+    conn.execute("PRAGMA temp_store = MEMORY")
+    conn.execute("PRAGMA cache_size = -16000")
     return conn
+
+
+def connect_readonly(path: str | Path | None = None) -> sqlite3.Connection:
+    db_path = Path(path or settings.db_path).resolve()
+    if not db_path.exists():
+        raise FileNotFoundError(f"Database not found at {db_path}. Run `python -m backend.db.setup` first.")
+    conn = sqlite3.connect(f"{db_path.as_uri()}?mode=ro", uri=True, check_same_thread=False)
+    _configure(conn)
+    conn.execute("PRAGMA query_only = ON")
+    conn.set_authorizer(_deny_attach_and_pragma)
+    return conn
+
+
+def _deny_attach_and_pragma(action: int, *_: object) -> int:
+    if action in (sqlite3.SQLITE_ATTACH, sqlite3.SQLITE_DETACH, sqlite3.SQLITE_PRAGMA):
+        return sqlite3.SQLITE_DENY
+    return sqlite3.SQLITE_OK
+
+
+def connect_readwrite(path: str | Path) -> sqlite3.Connection:
+    db_path = Path(path)
+    db_path.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(db_path, check_same_thread=False, timeout=10.0)
+    conn.execute("PRAGMA journal_mode = WAL")
+    conn.execute("PRAGMA synchronous = NORMAL")
+    return _configure(conn)
+
+
+@contextmanager
+def analytics_connection() -> Iterator[sqlite3.Connection]:
+    conn = connect_readonly()
+    try:
+        yield conn
+    finally:
+        conn.close()

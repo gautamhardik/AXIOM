@@ -1,24 +1,16 @@
--- 8 core tables + 1 translation lookup
+-- Raw Olist tables (one per CSV). Empty CSV cells are stored as NULL.
 
 CREATE TABLE IF NOT EXISTS customers (
     customer_id TEXT PRIMARY KEY,
-    customer_unique_id TEXT,
-    customer_zip_code_prefix INTEGER,
+    customer_unique_id TEXT NOT NULL,
+    customer_zip_code_prefix TEXT,
     customer_city TEXT,
     customer_state TEXT
 );
 
-CREATE TABLE IF NOT EXISTS geolocation (
-    geolocation_zip_code_prefix INTEGER,
-    geolocation_lat REAL,
-    geolocation_lng REAL,
-    geolocation_city TEXT,
-    geolocation_state TEXT
-);
-
 CREATE TABLE IF NOT EXISTS order_items (
-    order_id TEXT,
-    order_item_id INTEGER,
+    order_id TEXT NOT NULL,
+    order_item_id INTEGER NOT NULL,
     product_id TEXT,
     seller_id TEXT,
     shipping_limit_date TEXT,
@@ -28,21 +20,24 @@ CREATE TABLE IF NOT EXISTS order_items (
 );
 
 CREATE TABLE IF NOT EXISTS order_payments (
-    order_id TEXT,
-    payment_sequential INTEGER,
+    order_id TEXT NOT NULL,
+    payment_sequential INTEGER NOT NULL,
     payment_type TEXT,
     payment_installments INTEGER,
-    payment_value REAL
+    payment_value REAL,
+    PRIMARY KEY (order_id, payment_sequential)
 );
 
+-- review_id is not unique in the source data (the same review can cover several orders).
 CREATE TABLE IF NOT EXISTS order_reviews (
-    review_id TEXT,
-    order_id TEXT,
+    review_id TEXT NOT NULL,
+    order_id TEXT NOT NULL,
     review_score INTEGER,
     review_comment_title TEXT,
     review_comment_message TEXT,
     review_creation_date TEXT,
-    review_answer_timestamp TEXT
+    review_answer_timestamp TEXT,
+    PRIMARY KEY (review_id, order_id)
 );
 
 CREATE TABLE IF NOT EXISTS orders (
@@ -70,7 +65,7 @@ CREATE TABLE IF NOT EXISTS products (
 
 CREATE TABLE IF NOT EXISTS sellers (
     seller_id TEXT PRIMARY KEY,
-    seller_zip_code_prefix INTEGER,
+    seller_zip_code_prefix TEXT,
     seller_city TEXT,
     seller_state TEXT
 );
@@ -80,35 +75,7 @@ CREATE TABLE IF NOT EXISTS product_category_name_translation (
     product_category_name_english TEXT
 );
 
--- Indexes for performance
-CREATE INDEX IF NOT EXISTS idx_order_items_product_id ON order_items(product_id);
-CREATE INDEX IF NOT EXISTS idx_order_items_seller_id ON order_items(seller_id);
-CREATE INDEX IF NOT EXISTS idx_order_items_order_id ON order_items(order_id);
-
-CREATE INDEX IF NOT EXISTS idx_order_payments_order_id ON order_payments(order_id);
-CREATE INDEX IF NOT EXISTS idx_order_reviews_order_id ON order_reviews(order_id);
-CREATE INDEX IF NOT EXISTS idx_orders_customer_id ON orders(customer_id);
-
-CREATE INDEX IF NOT EXISTS idx_orders_order_status ON orders(order_status);
-CREATE INDEX IF NOT EXISTS idx_orders_purchase_timestamp ON orders(order_purchase_timestamp);
-CREATE INDEX IF NOT EXISTS idx_orders_delivered_customer_date ON orders(order_delivered_customer_date);
-
--- Composite covering indexes for sub-second analytical aggregations
-CREATE INDEX IF NOT EXISTS idx_orders_status_timestamp ON orders(order_status, order_purchase_timestamp);
-CREATE INDEX IF NOT EXISTS idx_orders_status_delivered_est ON orders(order_status, order_delivered_customer_date, order_estimated_delivery_date);
-CREATE INDEX IF NOT EXISTS idx_order_items_order_price ON order_items(order_id, price);
-CREATE INDEX IF NOT EXISTS idx_order_items_product_price ON order_items(product_id, price);
-CREATE INDEX IF NOT EXISTS idx_order_items_seller_price ON order_items(seller_id, price);
-CREATE INDEX IF NOT EXISTS idx_order_reviews_creation_date ON order_reviews(review_creation_date);
-CREATE INDEX IF NOT EXISTS idx_customers_state_id ON customers(customer_state, customer_id);
-CREATE INDEX IF NOT EXISTS idx_sellers_state_id ON sellers(seller_state, seller_id);
-
--- Pre-aggregated Geolocation Centroids for sub-50ms distance queries
-CREATE TABLE IF NOT EXISTS geolocation_centroids (
-    geolocation_zip_code_prefix INTEGER PRIMARY KEY,
-    geolocation_lat REAL,
-    geolocation_lng REAL,
-    geolocation_city TEXT,
-    geolocation_state TEXT
-);
-CREATE INDEX IF NOT EXISTS idx_geo_centroids_state ON geolocation_centroids(geolocation_state);
+CREATE INDEX IF NOT EXISTS idx_order_items_order ON order_items(order_id);
+CREATE INDEX IF NOT EXISTS idx_order_payments_order ON order_payments(order_id);
+CREATE INDEX IF NOT EXISTS idx_order_reviews_order ON order_reviews(order_id);
+CREATE INDEX IF NOT EXISTS idx_orders_customer ON orders(customer_id);
